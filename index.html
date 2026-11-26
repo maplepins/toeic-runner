@@ -20,6 +20,21 @@
     background: linear-gradient(180deg, #a5dcf9 0%, #d8f4ff 60%, #f2feff 100%);
     box-shadow: 0 0 24px rgba(33, 52, 74, 0.18);
   }
+  #app.shake { animation: shakeAnim 0.45s ease-in-out; }
+  @keyframes shakeAnim {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-9px, 3px) rotate(-0.6deg); }
+    30% { transform: translate(8px, -3px) rotate(0.6deg); }
+    45% { transform: translate(-6px, 2px); }
+    60% { transform: translate(5px, -2px); }
+    75% { transform: translate(-3px, 1px); }
+  }
+  #redFlash {
+    position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(230,30,20,0.10) 40%, rgba(230,30,20,0.45) 100%);
+  }
+  #redFlash.on { animation: flashAnim 0.55s ease-out; }
+  @keyframes flashAnim { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
   .hidden { display: none !important; }
 
   /* ---------- 시작 화면 ---------- */
@@ -34,10 +49,17 @@
     background: rgba(255,255,255,0.85); cursor: pointer;
     font-size: 18px; font-weight: 800; color: #21344a;
     box-shadow: 0 3px 8px rgba(33,52,74,0.10);
+    text-align: left; font-family: inherit;
   }
   .bandBtn:active { transform: scale(0.98); }
-  .bandBtn .best { font-size: 12px; font-weight: 700; color: #e2703a; }
+  .bandBtn .best { font-size: 12px; font-weight: 700; color: #e2703a; flex: none; margin-left: 10px; }
   .bandBtn .desc { display: block; font-size: 11px; font-weight: 600; color: #7b93a9; margin-top: 2px; text-align: left; }
+  .trapBtn {
+    background: linear-gradient(135deg, #5b2a86 0%, #8e2f5c 100%);
+    color: #ffffff; border-color: #ffffff;
+  }
+  .trapBtn .desc { color: rgba(255,255,255,0.78); }
+  .trapBtn .best { color: #ffd9a0; }
   #reviewSection { margin-top: 26px; text-align: left; }
   #reviewSection h2 { font-size: 16px; margin: 0 0 4px; }
   #reviewSection .hint { font-size: 12px; color: #7b93a9; margin: 0 0 10px; }
@@ -79,14 +101,26 @@
   }
   .iconBtn svg { width: 20px; height: 20px; fill: #21344a; }
   .iconBtn.off svg { fill: #b6c7d6; }
-  #wordCard { text-align: center; padding: 2px 16px 8px; }
+  .pillBtn {
+    width: auto; border-radius: 19px; padding: 0 11px;
+    font-size: 11px; font-weight: 800; color: #21344a; font-family: inherit;
+  }
+  .pillBtn.off { color: #8fa6ba; }
+  /* 출제 패널: 어두운 반투명 배경 + 아주 큰 글씨 */
+  #wordCard {
+    text-align: center; margin: 6px 12px 0; padding: 12px 14px 14px;
+    background: rgba(19, 36, 58, 0.82); border-radius: 18px;
+    box-shadow: 0 4px 14px rgba(19,36,58,0.28);
+  }
+  #dirHint { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.72); margin-bottom: 2px; }
   #wordText {
-    font-size: 42px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.15;
-    word-break: break-word; min-height: 50px;
+    font-size: 54px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.15;
+    color: #ffffff; text-shadow: 0 2px 0 rgba(0,0,0,0.25);
+    word-break: break-word; min-height: 62px;
   }
   #timerWrap {
-    height: 9px; border-radius: 5px; background: rgba(255,255,255,0.65);
-    margin: 8px 6px 0; overflow: hidden;
+    height: 10px; border-radius: 5px; background: rgba(255,255,255,0.28);
+    margin: 10px 2px 0; overflow: hidden;
   }
   #timerBar {
     height: 100%; width: 100%; border-radius: 5px;
@@ -100,7 +134,7 @@
   }
   #flashMsg {
     position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-    font-size: 22px; font-weight: 900; color: #1d9e57;
+    font-size: 24px; font-weight: 900; color: #1d9e57;
     text-shadow: 0 2px 0 #ffffff; opacity: 0; pointer-events: none;
     transition: opacity 0.15s;
   }
@@ -120,18 +154,43 @@
   #overScore { font-size: 15px; color: #47617d; margin: 0 0 2px; }
   #overScore b { color: #21344a; font-size: 19px; }
   #newRecord { font-size: 13px; font-weight: 800; color: #e2703a; margin: 2px 0 0; min-height: 17px; }
-  #wrongCard {
-    background: #fff4f2; border: 2px solid #ffd2c7; border-radius: 16px;
-    padding: 13px 14px; margin: 16px 0 6px; text-align: left; font-size: 14px; line-height: 1.55;
+  /* 반복 실수 배지 + 하단 쌍 반복 */
+  #repeatBadge {
+    display: inline-block; background: #d92c1f; color: #ffffff;
+    font-size: 15px; font-weight: 900; padding: 4px 13px;
+    border-radius: 999px; margin-bottom: 10px; letter-spacing: -0.3px;
   }
-  #wrongCard .ww { font-size: 21px; font-weight: 900; }
-  #wrongCard .ok { color: #1d9e57; font-weight: 800; }
-  #wrongCard .mine { color: #c0392b; font-weight: 800; }
-  #overPanel h3 { font-size: 15px; text-align: left; margin: 18px 0 8px; }
+  .repeatPair { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e5c4bd; font-size: 26px; }
+  .freqLine { font-size: 16px; font-weight: 800; color: #8e2f5c; margin-top: 11px; line-height: 1.45; }
+  /* 학습 카드: 도장 찍히듯 등장 */
+  #wrongCard {
+    background: #fff8f6; border: 3px solid #e23b2e; border-radius: 18px;
+    padding: 18px 16px 16px; margin: 16px 0 6px; text-align: center;
+  }
+  #wrongCard.stamp { animation: stampIn 0.45s cubic-bezier(.2, 2.2, .4, 1); }
+  @keyframes stampIn {
+    0% { transform: scale(2.3) rotate(-7deg); opacity: 0; }
+    55% { transform: scale(0.93) rotate(1.2deg); opacity: 1; }
+    75% { transform: scale(1.03) rotate(-0.5deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .stampTitle {
+    font-size: 25px; font-weight: 900; color: #d92c1f;
+    letter-spacing: -0.5px; margin-bottom: 8px;
+  }
+  .bigPair {
+    font-size: 31px; font-weight: 900; color: #16283d;
+    line-height: 1.3; word-break: keep-all; overflow-wrap: break-word;
+  }
+  .bigPair .eq { color: #e2703a; }
+  .myPick { font-size: 14px; color: #8a97a5; margin-top: 9px; }
+  .exBox { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e5c4bd; text-align: left; }
+  .exBox .ex { font-size: 17px; font-weight: 700; color: #21344a; line-height: 1.5; margin: 0 0 5px; }
+  .exBox .exko { font-size: 15px; color: #5b7186; line-height: 1.55; margin: 0; }
   .overBtns { display: flex; gap: 9px; margin-top: 18px; }
   .overBtns button {
     flex: 1; padding: 14px 0; border: none; border-radius: 14px;
-    font-size: 16px; font-weight: 800; cursor: pointer;
+    font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit;
   }
   #retryBtn { background: #ff7847; color: #ffffff; }
   #homeBtn { background: #e8f1f8; color: #21344a; }
@@ -144,9 +203,14 @@
   <!-- 시작 화면 -->
   <section id="startScreen">
     <h1>토익 단어 러너</h1>
-    <p class="sub">달리면서 영어 단어의 뜻을 맞히는 게임!<br>게이트가 닿기 전에 맞는 뜻 쪽으로 이동하세요.<br>틀리면 게임 오버예요.</p>
+    <p class="sub">달리면서 영어 단어의 뜻을 맞히는 게임!<br>게이트가 닿기 전에 맞는 뜻 쪽으로 이동하세요.<br>틀리면 게임 오버예요. 한국어 뜻을 보고 단어를 고르는 문제도 섞여 나와요.</p>
     <p class="bandLabel">레벨 선택 (토익 점수대)</p>
     <div id="bandList"></div>
+    <p class="bandLabel" style="margin-top:18px;">특별 훈련</p>
+    <button class="bandBtn trapBtn" id="trapBtn">
+      <span>함정 모드<span class="desc">한국인이 토익에서 자주 속는 함정 단어 훈련 (다의어·유사 발음)</span></span>
+      <span class="best" id="trapBest">최고 0점</span>
+    </button>
     <div id="reviewSection">
       <h2>내 약점 단어 복습</h2>
       <p class="hint">게임에서 틀린 단어가 여기에 쌓여요.</p>
@@ -163,12 +227,14 @@
         <button class="iconBtn" id="speakBtn" aria-label="발음 다시 듣기">
           <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
         </button>
+        <button class="iconBtn pillBtn" id="noiseBtn" aria-label="배경소음 전환">배경소음 끔</button>
         <button class="iconBtn" id="muteBtn" aria-label="소리 켜기/끄기">
           <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3l2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>
         </button>
       </div>
     </div>
     <div id="wordCard">
+      <div id="dirHint">뜻을 고르세요</div>
       <div id="wordText">ready</div>
       <div id="timerWrap"><div id="timerBar"></div></div>
     </div>
@@ -185,9 +251,18 @@
       <h2>게임 오버</h2>
       <p id="overScore">이번 점수 <b id="finalScore">0</b> · 최고기록 <b id="bestScore">0</b></p>
       <p id="newRecord"></p>
-      <div id="wrongCard"></div>
-      <h3>내 약점 단어</h3>
-      <div id="weakListOver" style="text-align:left;"></div>
+      <div id="wrongCard">
+        <div id="repeatBadge" class="hidden">또 틀린 단어예요</div>
+        <div class="stampTitle">이 단어는 이 뜻이다!</div>
+        <div class="bigPair"><span id="pairLeft"></span> <span class="eq">=</span> <span id="pairRight"></span></div>
+        <div class="myPick" id="myPick"></div>
+        <div class="freqLine" id="freqLine"></div>
+        <div class="exBox">
+          <p class="ex" id="exText"></p>
+          <p class="exko" id="exkoText"></p>
+        </div>
+        <div class="bigPair repeatPair hidden" id="pairRepeat"><span id="pairLeft2"></span> <span class="eq">=</span> <span id="pairRight2"></span></div>
+      </div>
       <div class="overBtns">
         <button id="retryBtn">다시 달리기</button>
         <button id="homeBtn">레벨 선택으로</button>
@@ -195,93 +270,270 @@
     </div>
   </section>
 
+  <div id="redFlash"></div>
 </div>
 
 <script>
 'use strict';
-/* ================= 단어 덱 (밴드별 40개) ================= */
+/* ================= 단어 덱 (밴드별 40개, 예문 포함) ================= */
 var DECKS = {
   500: [
-    {w:"available",m:"이용 가능한"},{w:"schedule",m:"일정"},{w:"confirm",m:"확인하다"},
-    {w:"appointment",m:"약속, 예약"},{w:"meeting",m:"회의"},{w:"employee",m:"직원"},
-    {w:"customer",m:"고객"},{w:"price",m:"가격"},{w:"order",m:"주문하다"},
-    {w:"deliver",m:"배달하다"},{w:"information",m:"정보"},{w:"question",m:"질문"},
-    {w:"send",m:"보내다"},{w:"receive",m:"받다"},{w:"pay",m:"지불하다"},
-    {w:"cost",m:"비용이 들다"},{w:"visit",m:"방문하다"},{w:"arrive",m:"도착하다"},
-    {w:"leave",m:"떠나다"},{w:"early",m:"이른, 일찍"},{w:"daily",m:"매일의"},
-    {w:"weekly",m:"매주의"},{w:"building",m:"건물"},{w:"form",m:"양식, 서식"},
-    {w:"letter",m:"편지"},{w:"provide",m:"제공하다"},{w:"purchase",m:"구매하다"},
-    {w:"free",m:"무료의"},{w:"place",m:"장소"},{w:"begin",m:"시작하다"},
-    {w:"finish",m:"마치다, 끝내다"},{w:"call",m:"전화하다"},{w:"help",m:"돕다"},
-    {w:"need",m:"필요하다"},{w:"sell",m:"팔다"},{w:"address",m:"주소"},
-    {w:"trip",m:"여행, 출장"},{w:"ticket",m:"표, 티켓"},{w:"meal",m:"식사"},
-    {w:"luggage",m:"짐, 수하물"}
+    {w:"available",m:"이용 가능한",ex:"The manager is not available until after lunch.",exko:"매니저는 점심 이후에야 시간이 있습니다.",f:3},
+    {w:"schedule",m:"일정",ex:"Please check the train schedule before you leave.",exko:"출발하기 전에 기차 시간표를 확인하세요.",f:3},
+    {w:"confirm",m:"확인하다",ex:"Please confirm your hotel reservation by e-mail today.",exko:"오늘 이메일로 예약을 확인해 주세요.",f:3},
+    {w:"appointment",m:"약속, 예약",ex:"I have a dentist appointment at three o'clock.",exko:"저는 3시에 치과 예약이 있습니다.",f:3},
+    {w:"meeting",m:"회의",ex:"The weekly meeting starts at nine every Monday.",exko:"주간 회의는 매주 월요일 9시에 시작합니다.",f:3},
+    {w:"employee",m:"직원",ex:"Every employee must wear an ID badge at work.",exko:"모든 직원은 신분증을 착용해야 합니다.",f:3},
+    {w:"customer",m:"고객",ex:"The angry customer asked for a full refund.",exko:"그 고객은 전액 환불을 요청했습니다.",f:3},
+    {w:"price",m:"가격",ex:"The price of the train ticket includes tax.",exko:"티켓 가격에는 세금이 포함되어 있습니다.",f:3},
+    {w:"order",m:"주문하다",ex:"You can order the machine parts online today.",exko:"오늘 온라인으로 부품을 주문할 수 있습니다.",f:3},
+    {w:"deliver",m:"배달하다",ex:"We deliver packages to your office for free.",exko:"저희는 사무실까지 무료로 소포를 배달합니다.",f:3},
+    {w:"information",m:"정보",ex:"For more information, please visit our company website today.",exko:"자세한 정보는 오늘 저희 회사 웹사이트를 방문해 주세요.",f:3},
+    {w:"question",m:"질문",ex:"Please ask the speaker a question after the talk.",exko:"강연 후 연사에게 질문해 주세요.",f:3},
+    {w:"send",m:"보내다",ex:"Please send the report to me by Friday.",exko:"금요일까지 보고서를 저에게 보내 주세요.",f:3},
+    {w:"receive",m:"받다",ex:"Did you receive my e-mail message yesterday morning?",exko:"어제 아침에 제 이메일 메시지를 받으셨나요?",f:3},
+    {w:"pay",m:"지불하다",ex:"You can pay by credit card at the counter.",exko:"카운터에서 신용카드로 지불할 수 있습니다.",f:3},
+    {w:"cost",m:"비용이 들다",ex:"The repair will cost about two hundred dollars.",exko:"수리 비용은 약 200달러가 들 것입니다.",f:3},
+    {w:"visit",m:"방문하다",ex:"Many tourists visit the car factory every year.",exko:"많은 관광객이 매년 그 공장을 방문합니다.",f:3},
+    {w:"arrive",m:"도착하다",ex:"The express train will arrive in ten minutes.",exko:"기차는 10분 후에 도착할 것입니다.",f:3},
+    {w:"leave",m:"떠나다",ex:"The bus leaves at seven in the morning.",exko:"버스는 아침 7시에 떠납니다.",f:3},
+    {w:"early",m:"이른, 일찍",ex:"Please come to the office early tomorrow morning.",exko:"내일 사무실에 일찍 와 주세요.",f:3},
+    {w:"daily",m:"매일의",ex:"The daily sales report is due at five.",exko:"일일 영업 보고서는 5시까지 제출해야 합니다.",f:2},
+    {w:"weekly",m:"매주의",ex:"We hold a weekly staff meeting on Tuesdays.",exko:"저희는 화요일에 주간 직원 회의를 엽니다.",f:2},
+    {w:"building",m:"건물",ex:"Our office is in the tall building downtown.",exko:"저희 사무실은 시내의 높은 건물에 있습니다.",f:3},
+    {w:"form",m:"양식, 서식",ex:"Please fill out this application form completely today.",exko:"이 양식을 빠짐없이 작성해 주세요.",f:3},
+    {w:"letter",m:"편지",ex:"She wrote a letter to the company president.",exko:"그녀는 회사 사장에게 편지를 썼습니다.",f:2},
+    {w:"provide",m:"제공하다",ex:"The hotel provides free breakfast for all guests.",exko:"그 호텔은 투숙객에게 무료 아침 식사를 제공합니다.",f:3},
+    {w:"purchase",m:"구매하다",ex:"You can purchase tickets at the front desk.",exko:"안내 데스크에서 티켓을 구매할 수 있습니다.",f:3},
+    {w:"free",m:"무료의",ex:"Parking is always free for all hotel guests.",exko:"모든 호텔 투숙객은 주차가 무료입니다.",f:2},
+    {w:"place",m:"장소",ex:"The conference room is a good place for meetings.",exko:"그 회의실은 회의를 하기에 좋은 장소입니다.",f:3},
+    {w:"begin",m:"시작하다",ex:"The seminar begins at ten in the morning.",exko:"세미나는 아침 10시에 시작합니다.",f:3},
+    {w:"finish",m:"마치다, 끝내다",ex:"Please finish writing the report by tomorrow morning.",exko:"내일 아침까지 보고서를 마쳐 주세요.",f:3},
+    {w:"call",m:"전화하다",ex:"Please call the office if you are late.",exko:"늦을 경우 사무실로 전화해 주세요.",f:3},
+    {w:"help",m:"돕다",ex:"The staff will help you with your luggage.",exko:"직원이 짐을 도와드릴 것입니다.",f:3},
+    {w:"need",m:"필요하다",ex:"We need more chairs for the meeting room.",exko:"회의실에 의자가 더 필요합니다.",f:3},
+    {w:"sell",m:"팔다",ex:"They sell office supplies on the first floor.",exko:"그들은 1층에서 사무용품을 팝니다.",f:3},
+    {w:"address",m:"주소",ex:"Please write your home address on the form.",exko:"양식에 집 주소를 적어 주세요.",f:3},
+    {w:"trip",m:"여행, 출장",ex:"His business trip to Busan lasted three days.",exko:"그의 부산 출장은 3일간 이어졌습니다.",f:2},
+    {w:"ticket",m:"표, 티켓",ex:"I bought a ticket for the evening flight.",exko:"저는 저녁 비행기 표를 샀습니다.",f:3},
+    {w:"meal",m:"식사",ex:"The hotel serves a hot meal at noon.",exko:"그 호텔은 정오에 따뜻한 식사를 제공합니다.",f:2},
+    {w:"luggage",m:"짐, 수하물",ex:"Please keep your luggage with you at all times.",exko:"짐은 항상 소지해 주세요.",f:2}
   ],
   600: [
-    {w:"department",m:"부서"},{w:"manager",m:"관리자, 부장"},{w:"contract",m:"계약"},
-    {w:"service",m:"서비스"},{w:"product",m:"제품"},{w:"company",m:"회사"},
-    {w:"report",m:"보고서"},{w:"request",m:"요청하다"},{w:"require",m:"요구하다"},
-    {w:"include",m:"포함하다"},{w:"offer",m:"제공하다"},{w:"increase",m:"증가하다"},
-    {w:"decrease",m:"감소하다"},{w:"allow",m:"허락하다"},{w:"consider",m:"고려하다"},
-    {w:"decide",m:"결정하다"},{w:"suggest",m:"제안하다"},{w:"improve",m:"개선하다"},
-    {w:"develop",m:"개발하다"},{w:"manage",m:"관리하다"},{w:"prepare",m:"준비하다"},
-    {w:"complete",m:"완료하다"},{w:"submit",m:"제출하다"},{w:"apply",m:"지원하다, 신청하다"},
-    {w:"attend",m:"참석하다"},{w:"announce",m:"발표하다"},{w:"notice",m:"공지, 알림"},
-    {w:"policy",m:"정책, 방침"},{w:"equipment",m:"장비"},{w:"facility",m:"시설"},
-    {w:"location",m:"위치, 장소"},{w:"experience",m:"경험"},{w:"position",m:"직책, 자리"},
-    {w:"salary",m:"급여, 월급"},{w:"benefit",m:"혜택, 이점"},{w:"training",m:"교육, 훈련"},
-    {w:"deadline",m:"마감 기한"},{w:"budget",m:"예산"},{w:"postpone",m:"연기하다"},
-    {w:"hire",m:"고용하다"}
+    {w:"department",m:"부서",ex:"She works in the busy marketing department downtown.",exko:"그녀는 마케팅 부서에서 일합니다.",f:3},
+    {w:"manager",m:"관리자, 부장",ex:"The office manager approved my vacation request yesterday.",exko:"부장이 제 휴가 신청을 승인했습니다.",f:3},
+    {w:"contract",m:"계약",ex:"We signed a contract with a new supplier.",exko:"저희는 새 공급업체와 계약을 맺었습니다.",f:3},
+    {w:"service",m:"서비스",ex:"The hotel offers excellent room service all day.",exko:"그 호텔은 하루 종일 훌륭한 룸서비스를 제공합니다.",f:3},
+    {w:"product",m:"제품",ex:"Our new product goes on sale next month.",exko:"저희 신제품은 다음 달에 출시됩니다.",f:3},
+    {w:"company",m:"회사",ex:"The company hired twenty new workers this year.",exko:"그 회사는 올해 신입 직원 20명을 채용했습니다.",f:3},
+    {w:"report",m:"보고서",ex:"Please submit the monthly sales report by Friday.",exko:"금요일까지 영업 보고서를 제출해 주세요.",f:3},
+    {w:"request",m:"요청하다",ex:"Hotel guests may request a late checkout at reception.",exko:"호텔 투숙객은 접수처에서 늦은 체크아웃을 요청할 수 있습니다.",f:3},
+    {w:"require",m:"요구하다",ex:"This job requires two years of office experience.",exko:"이 직무는 2년의 경력을 요구합니다.",f:3},
+    {w:"include",m:"포함하다",ex:"The tour price includes lunch and entrance tickets.",exko:"투어 가격에는 점심과 티켓이 포함됩니다.",f:3},
+    {w:"offer",m:"제공하다",ex:"The store offers a special discount this week.",exko:"그 매장은 이번 주에 할인을 제공합니다.",f:3},
+    {w:"increase",m:"증가하다",ex:"Sales increased by ten percent during last quarter.",exko:"지난 분기에 매출이 10퍼센트 증가했습니다.",f:3},
+    {w:"decrease",m:"감소하다",ex:"Our costs decreased after we changed parts suppliers.",exko:"공급업체를 바꾼 후 비용이 감소했습니다.",f:2},
+    {w:"allow",m:"허락하다",ex:"The policy allows employees to work from home.",exko:"그 방침은 직원들이 재택근무를 할 수 있게 허락합니다.",f:3},
+    {w:"consider",m:"고려하다",ex:"We will consider your business proposal very carefully.",exko:"저희는 귀하의 제안을 신중히 고려하겠습니다.",f:2},
+    {w:"decide",m:"결정하다",ex:"The team decided to delay the product launch.",exko:"팀은 출시를 미루기로 결정했습니다.",f:3},
+    {w:"suggest",m:"제안하다",ex:"I suggest booking the flight early this time.",exko:"비행기를 일찍 예약하는 것을 제안합니다.",f:2},
+    {w:"improve",m:"개선하다",ex:"We improved the website based on customer feedback.",exko:"저희는 고객 의견으로 웹사이트를 개선했습니다.",f:2},
+    {w:"develop",m:"개발하다",ex:"The team is developing a new mobile app.",exko:"팀은 새로운 모바일 앱을 개발하고 있습니다.",f:2},
+    {w:"manage",m:"관리하다",ex:"She manages a team of twelve sales people.",exko:"그녀는 12명의 팀을 관리합니다.",f:2},
+    {w:"prepare",m:"준비하다",ex:"Please prepare all the documents for tomorrow's meeting.",exko:"내일 회의용 서류를 준비해 주세요.",f:3},
+    {w:"complete",m:"완료하다",ex:"The workers completed the project ahead of schedule.",exko:"직원들이 일정보다 일찍 프로젝트를 완료했습니다.",f:3},
+    {w:"submit",m:"제출하다",ex:"Please submit your job application by the deadline.",exko:"마감 기한까지 지원서를 제출해 주세요.",f:3},
+    {w:"apply",m:"지원하다, 신청하다",ex:"He applied for the manager position last week.",exko:"그는 지난주에 부장 자리에 지원했습니다.",f:3},
+    {w:"attend",m:"참석하다",ex:"All staff members must attend the safety training.",exko:"모든 직원은 안전 교육에 참석해야 합니다.",f:3},
+    {w:"announce",m:"발표하다",ex:"The company announced a new branch in Daegu.",exko:"그 회사는 대구에 새 지점을 발표했습니다.",f:3},
+    {w:"notice",m:"공지, 알림",ex:"Please read the notice posted on the board carefully.",exko:"게시판에 붙은 공지를 꼼꼼히 읽어 주세요.",f:3},
+    {w:"policy",m:"정책, 방침",ex:"Our company refund policy changed during last month.",exko:"저희 환불 방침은 지난달에 바뀌었습니다.",f:3},
+    {w:"equipment",m:"장비",ex:"The factory bought new safety equipment last week.",exko:"그 공장은 새 안전 장비를 구입했습니다.",f:2},
+    {w:"facility",m:"시설",ex:"The new sports facility opens early next spring.",exko:"새 시설은 내년 봄에 문을 엽니다.",f:2},
+    {w:"location",m:"위치, 장소",ex:"The new store's location is near the main station.",exko:"새 매장의 위치는 중앙역 근처입니다.",f:2},
+    {w:"experience",m:"경험",ex:"She has five years of teaching experience abroad.",exko:"그녀는 해외에서 5년의 강의 경력이 있습니다.",f:2},
+    {w:"position",m:"직책, 자리",ex:"He applied for an open position in sales.",exko:"그는 영업부의 공석에 지원했습니다.",f:2},
+    {w:"salary",m:"급여, 월급",ex:"Her salary is paid at the end of the month.",exko:"그녀의 급여는 월말에 지급됩니다.",f:2},
+    {w:"benefit",m:"혜택, 이점",ex:"The new job offers health benefits for families.",exko:"그 일자리는 가족을 위한 건강 혜택을 제공합니다.",f:2},
+    {w:"training",m:"교육, 훈련",ex:"New staff members receive two weeks of training.",exko:"신입 직원은 2주간의 교육을 받습니다.",f:2},
+    {w:"deadline",m:"마감 기한",ex:"The deadline for all applications is next Monday.",exko:"지원 마감 기한은 월요일입니다.",f:3},
+    {w:"budget",m:"예산",ex:"The project stayed well within the original budget.",exko:"그 프로젝트는 원래 예산 안에서 잘 진행됐습니다.",f:3},
+    {w:"postpone",m:"연기하다",ex:"We postponed the staff meeting until next week.",exko:"저희는 회의를 다음 주로 연기했습니다.",f:2},
+    {w:"hire",m:"고용하다",ex:"The company will hire five new delivery drivers.",exko:"그 회사는 새 배송 기사 5명을 고용할 것입니다.",f:3}
   ],
   700: [
-    {w:"approximately",m:"대략, 약"},{w:"immediately",m:"즉시"},{w:"eventually",m:"결국, 마침내"},
-    {w:"recently",m:"최근에"},{w:"currently",m:"현재, 지금"},{w:"particularly",m:"특히"},
-    {w:"responsible",m:"책임이 있는"},{w:"efficient",m:"효율적인"},{w:"convenient",m:"편리한"},
-    {w:"significant",m:"중요한, 상당한"},{w:"necessary",m:"필요한"},{w:"additional",m:"추가적인"},
-    {w:"financial",m:"재정의, 금융의"},{w:"advertisement",m:"광고"},{w:"application",m:"신청서, 지원"},
-    {w:"candidate",m:"후보자, 지원자"},{w:"conference",m:"회의, 학회"},{w:"construction",m:"건설, 공사"},
-    {w:"description",m:"설명, 묘사"},{w:"environment",m:"환경"},{w:"opportunity",m:"기회"},
-    {w:"production",m:"생산"},{w:"promotion",m:"승진, 판촉"},{w:"recommendation",m:"추천서, 추천"},
-    {w:"registration",m:"등록"},{w:"reservation",m:"예약"},{w:"transportation",m:"교통, 운송"},
-    {w:"negotiate",m:"협상하다"},{w:"participate",m:"참여하다"},{w:"represent",m:"대표하다"},
-    {w:"supervise",m:"감독하다"},{w:"determine",m:"결정하다, 단정하다"},{w:"encourage",m:"격려하다, 권장하다"},
-    {w:"establish",m:"설립하다"},{w:"maintain",m:"유지하다"},{w:"replace",m:"교체하다, 대신하다"},
-    {w:"respond",m:"응답하다"},{w:"review",m:"검토하다"},{w:"merchandise",m:"상품"},
-    {w:"resume",m:"이력서"}
+    {w:"approximately",m:"대략, 약",ex:"The direct flight takes approximately three hours total.",exko:"비행 시간은 대략 3시간 걸립니다.",f:2},
+    {w:"immediately",m:"즉시",ex:"Please reply to this important e-mail immediately today.",exko:"이 이메일에 즉시 답장해 주세요.",f:3},
+    {w:"eventually",m:"결국, 마침내",ex:"The delayed express train eventually arrived at midnight.",exko:"연착된 기차는 결국 자정에 도착했습니다.",f:2},
+    {w:"recently",m:"최근에",ex:"The old hotel downtown was recently renovated completely.",exko:"시내의 그 오래된 호텔은 최근에 완전히 리모델링됐습니다.",f:2},
+    {w:"currently",m:"현재, 지금",ex:"She currently works at the busy Seoul office.",exko:"그녀는 현재 서울 사무소에서 일합니다.",f:2},
+    {w:"particularly",m:"특히",ex:"The hotel is particularly popular with young families.",exko:"그 호텔은 특히 가족들에게 인기가 많습니다.",f:2},
+    {w:"responsible",m:"책임이 있는",ex:"He is responsible for training all new staff.",exko:"그는 신입 직원 교육을 책임지고 있습니다.",f:3},
+    {w:"efficient",m:"효율적인",ex:"The new system is faster and more efficient.",exko:"새 시스템은 더 빠르고 더 효율적입니다.",f:2},
+    {w:"convenient",m:"편리한",ex:"The airport hotel is convenient for business travelers.",exko:"공항 호텔은 출장객에게 편리합니다.",f:2},
+    {w:"significant",m:"중요한, 상당한",ex:"Sales showed a significant increase again this year.",exko:"올해 매출은 상당한 증가를 보였습니다.",f:3},
+    {w:"necessary",m:"필요한",ex:"Please bring all the necessary documents tomorrow morning.",exko:"내일 필요한 서류를 모두 가져와 주세요.",f:3},
+    {w:"additional",m:"추가적인",ex:"An additional fee applies for any extra baggage.",exko:"추가 수하물에는 추가 요금이 적용됩니다.",f:2},
+    {w:"financial",m:"재정의, 금융의",ex:"The company released its annual financial report yesterday.",exko:"그 회사는 어제 재무 보고서를 발표했습니다.",f:2},
+    {w:"advertisement",m:"광고",ex:"The advertisement ran in a major national newspaper.",exko:"그 광고는 전국 신문에 실렸습니다.",f:2},
+    {w:"application",m:"신청서, 지원",ex:"Your completed application must arrive by Monday morning.",exko:"작성한 신청서는 월요일 아침까지 도착해야 합니다.",f:3},
+    {w:"candidate",m:"후보자, 지원자",ex:"Each candidate will have a short interview tomorrow.",exko:"각 지원자는 내일 짧은 면접을 보게 됩니다.",f:3},
+    {w:"conference",m:"회의, 학회",ex:"The annual conference will be held in Busan.",exko:"연례 학회는 부산에서 열릴 것입니다.",f:3},
+    {w:"construction",m:"건설, 공사",ex:"Construction of the new bridge finished last month.",exko:"다리 공사는 지난달에 끝났습니다.",f:2},
+    {w:"description",m:"설명, 묘사",ex:"Please read the job description carefully before applying.",exko:"지원하기 전에 직무 설명을 꼼꼼히 읽어 보세요.",f:2},
+    {w:"environment",m:"환경",ex:"We must protect the local environment for future generations.",exko:"우리는 지역 환경을 보호해야 합니다.",f:2},
+    {w:"opportunity",m:"기회",ex:"This job is a great opportunity for graduates.",exko:"이 일자리는 졸업생들에게 좋은 기회입니다.",f:3},
+    {w:"production",m:"생산",ex:"Production at the new factory rose sharply this quarter.",exko:"이번 분기에 새 공장의 생산량이 크게 늘었습니다.",f:2},
+    {w:"promotion",m:"승진, 판촉",ex:"She received a promotion after two successful years.",exko:"그녀는 성공적인 2년을 보낸 뒤 승진을 했습니다.",f:2},
+    {w:"recommendation",m:"추천서, 추천",ex:"He asked his professor for a recommendation letter.",exko:"그는 교수님께 추천서를 부탁했습니다.",f:2},
+    {w:"registration",m:"등록",ex:"Registration for the training course closes this Friday.",exko:"그 연수 과정의 등록은 이번 주 금요일에 마감됩니다.",f:2},
+    {w:"reservation",m:"예약",ex:"I made a hotel reservation for two nights.",exko:"저는 호텔을 2박 예약했습니다.",f:3},
+    {w:"transportation",m:"교통, 운송",ex:"Public transportation in this city is fast and excellent.",exko:"이 도시의 대중교통은 빠르고 훌륭합니다.",f:2},
+    {w:"negotiate",m:"협상하다",ex:"They are negotiating a new contract this week.",exko:"그들은 이번 주에 새 계약을 협상하고 있습니다.",f:2},
+    {w:"participate",m:"참여하다",ex:"Over two hundred employees participated in the survey.",exko:"200명이 넘는 직원이 설문에 참여했습니다.",f:2},
+    {w:"represent",m:"대표하다",ex:"She will represent the company at the fair.",exko:"그녀는 박람회에서 회사를 대표할 것입니다.",f:2},
+    {w:"supervise",m:"감독하다",ex:"He supervises a team of ten software engineers.",exko:"그는 소프트웨어 엔지니어 10명의 팀을 감독합니다.",f:2},
+    {w:"determine",m:"결정하다, 단정하다",ex:"The committee will determine the final selling price.",exko:"위원회가 최종 판매 가격을 결정할 것입니다.",f:2},
+    {w:"encourage",m:"격려하다, 권장하다",ex:"Good managers encourage their staff to take regular breaks.",exko:"좋은 관리자들은 직원들이 규칙적으로 휴식을 취하도록 권장합니다.",f:2},
+    {w:"establish",m:"설립하다",ex:"The design firm was established thirty years ago.",exko:"그 디자인 회사는 30년 전에 설립됐습니다.",f:2},
+    {w:"maintain",m:"유지하다",ex:"We maintain all factory machines every single month.",exko:"저희는 매달 모든 공장 기계를 유지 관리합니다.",f:2},
+    {w:"replace",m:"교체하다, 대신하다",ex:"We will replace the old broken printer tomorrow.",exko:"내일 고장 난 프린터를 교체하겠습니다.",f:2},
+    {w:"respond",m:"응답하다",ex:"Please respond to the customer survey by Friday.",exko:"금요일까지 고객 설문에 응답해 주세요.",f:2},
+    {w:"review",m:"검토하다",ex:"The lawyer will review the contract again tonight.",exko:"변호사가 오늘 밤 계약서를 다시 검토할 것입니다.",f:2},
+    {w:"merchandise",m:"상품",ex:"All winter merchandise is on sale this weekend.",exko:"이번 주말에는 모든 겨울 상품이 할인 중입니다.",f:2},
+    {w:"resume",m:"이력서",ex:"Please attach your resume to the online application.",exko:"온라인 신청서에 이력서를 첨부해 주세요.",f:3}
   ],
   800: [
-    {w:"comprehensive",m:"포괄적인, 종합적인"},{w:"considerable",m:"상당한"},{w:"tentative",m:"잠정적인, 임시의"},
-    {w:"mandatory",m:"의무적인, 필수의"},{w:"eligible",m:"자격이 있는"},{w:"confidential",m:"기밀의, 비밀의"},
-    {w:"preliminary",m:"예비의, 사전의"},{w:"consecutive",m:"연속적인"},{w:"inevitable",m:"피할 수 없는"},
-    {w:"prominent",m:"두드러진, 저명한"},{w:"reluctant",m:"꺼리는, 주저하는"},{w:"sophisticated",m:"정교한, 세련된"},
-    {w:"anticipate",m:"예상하다, 기대하다"},{w:"implement",m:"실행하다, 시행하다"},{w:"accomplish",m:"성취하다, 완수하다"},
-    {w:"contribute",m:"기여하다"},{w:"emphasize",m:"강조하다"},{w:"facilitate",m:"촉진하다, 쉽게 하다"},
-    {w:"designate",m:"지정하다"},{w:"verify",m:"확인하다, 검증하다"},{w:"comply",m:"준수하다, 따르다"},
-    {w:"allocate",m:"배분하다, 할당하다"},{w:"accumulate",m:"축적하다"},{w:"revenue",m:"수입, 수익"},
-    {w:"expenditure",m:"지출"},{w:"inventory",m:"재고 목록, 재고"},{w:"reimbursement",m:"상환, 환급"},
-    {w:"itinerary",m:"여행 일정표"},{w:"warranty",m:"품질 보증"},{w:"premises",m:"건물, 부지"},
-    {w:"agenda",m:"회의 안건"},{w:"incentive",m:"장려금, 동기 부여"},{w:"perspective",m:"관점, 시각"},
-    {w:"expertise",m:"전문 지식, 기술"},{w:"initiative",m:"새로운 계획, 주도권"},{w:"fluctuation",m:"변동, 등락"},
-    {w:"durable",m:"내구성 있는"},{w:"adjacent",m:"인접한"},{w:"exempt",m:"면제된"},
-    {w:"withhold",m:"보류하다, 원천 징수하다"}
+    {w:"comprehensive",m:"포괄적인, 종합적인",ex:"The guide gives a comprehensive overview of the city.",exko:"그 안내서는 도시에 대한 포괄적인 개요를 제공합니다.",f:2},
+    {w:"considerable",m:"상당한",ex:"The project required a considerable amount of time.",exko:"그 프로젝트에는 상당한 시간이 필요했습니다.",f:2},
+    {w:"tentative",m:"잠정적인, 임시의",ex:"The meeting schedule is tentative and may change.",exko:"회의 일정은 잠정적이며 바뀔 수 있습니다.",f:1},
+    {w:"mandatory",m:"의무적인, 필수의",ex:"Attendance at the annual safety course is mandatory.",exko:"안전 교육 참석은 의무입니다.",f:2},
+    {w:"eligible",m:"자격이 있는",ex:"Only registered members are eligible for the discount.",exko:"등록된 회원만 할인 자격이 있습니다.",f:2},
+    {w:"confidential",m:"기밀의, 비밀의",ex:"This document is confidential and must not be shared.",exko:"이 문서는 기밀이므로 공유해서는 안 됩니다.",f:2},
+    {w:"preliminary",m:"예비의, 사전의",ex:"The preliminary survey results look very promising indeed.",exko:"예비 설문 결과가 정말로 매우 유망해 보입니다.",f:1},
+    {w:"consecutive",m:"연속적인",ex:"Our sales grew for five consecutive months this year.",exko:"저희 매출은 올해 5개월 연속 성장했습니다.",f:1},
+    {w:"inevitable",m:"피할 수 없는",ex:"Delays are inevitable during the holiday shipping season.",exko:"연휴 배송 시즌에는 지연이 불가피합니다.",f:2},
+    {w:"prominent",m:"두드러진, 저명한",ex:"A prominent local architect designed the new museum.",exko:"저명한 지역 건축가가 새 박물관을 설계했습니다.",f:1},
+    {w:"reluctant",m:"꺼리는, 주저하는",ex:"He was reluctant to sign the agreement yesterday.",exko:"그는 어제 계약서에 서명하기를 꺼렸습니다.",f:1},
+    {w:"sophisticated",m:"정교한, 세련된",ex:"The hotel uses a sophisticated online booking system.",exko:"그 호텔은 정교한 온라인 예약 시스템을 사용합니다.",f:1},
+    {w:"anticipate",m:"예상하다, 기대하다",ex:"We anticipate very heavy traffic on Friday evening.",exko:"금요일 저녁에는 교통 체증이 심할 것으로 예상됩니다.",f:2},
+    {w:"implement",m:"실행하다, 시행하다",ex:"The company will implement the new policy in May.",exko:"그 회사는 5월에 새 방침을 시행할 것입니다.",f:2},
+    {w:"accomplish",m:"성취하다, 완수하다",ex:"The team accomplished all its goals this year.",exko:"팀은 올해 모든 목표를 달성했습니다.",f:1},
+    {w:"contribute",m:"기여하다",ex:"Everyone on the team contributed ideas to the project.",exko:"팀원 모두가 프로젝트에 아이디어를 기여했습니다.",f:2},
+    {w:"emphasize",m:"강조하다",ex:"The speaker strongly emphasized the importance of safety.",exko:"연사는 안전의 중요성을 강하게 강조했습니다.",f:2},
+    {w:"facilitate",m:"촉진하다, 쉽게 하다",ex:"The new road will facilitate trade between cities.",exko:"새 도로는 도시 간 무역을 촉진할 것입니다.",f:2},
+    {w:"designate",m:"지정하다",ex:"This area is designated for staff parking only.",exko:"이 구역은 직원 주차 전용으로 지정되어 있습니다.",f:2},
+    {w:"verify",m:"확인하다, 검증하다",ex:"Please verify your account details carefully before paying.",exko:"지불하기 전에 계정 정보를 꼼꼼히 확인해 주세요.",f:2},
+    {w:"comply",m:"준수하다, 따르다",ex:"All factory workers must comply with safety rules.",exko:"모든 공장 직원은 안전 규칙을 준수해야 합니다.",f:2},
+    {w:"allocate",m:"배분하다, 할당하다",ex:"The manager allocated more funds to digital marketing.",exko:"부장은 디지털 마케팅에 더 많은 자금을 배분했습니다.",f:2},
+    {w:"accumulate",m:"축적하다",ex:"Dust accumulated on the unused machines in the warehouse.",exko:"창고의 사용하지 않는 기계에 먼지가 쌓였습니다.",f:2},
+    {w:"revenue",m:"수입, 수익",ex:"The company's total revenue rose sharply last year.",exko:"그 회사의 총수익은 작년에 크게 늘었습니다.",f:2},
+    {w:"expenditure",m:"지출",ex:"All travel expenditure must be approved in advance.",exko:"모든 출장 지출은 사전에 승인을 받아야 합니다.",f:1},
+    {w:"inventory",m:"재고 목록, 재고",ex:"Staff counted all the inventory at the warehouse yesterday.",exko:"직원들이 어제 창고의 모든 재고를 셌습니다.",f:2},
+    {w:"reimbursement",m:"상환, 환급",ex:"You will receive full reimbursement for your travel costs.",exko:"출장 비용 전액을 환급받으실 것입니다.",f:1},
+    {w:"itinerary",m:"여행 일정표",ex:"The itinerary includes a tour of the factory.",exko:"일정표에는 공장 견학이 포함되어 있습니다.",f:2},
+    {w:"warranty",m:"품질 보증",ex:"This laptop comes with a free two-year warranty.",exko:"이 노트북에는 무료 2년 품질 보증이 포함됩니다.",f:2},
+    {w:"premises",m:"건물, 부지",ex:"Smoking is not allowed anywhere on the premises.",exko:"건물 내 어디에서도 흡연이 금지되어 있습니다.",f:3},
+    {w:"agenda",m:"회의 안건",ex:"The first item on the agenda is the budget.",exko:"안건의 첫 번째 항목은 예산입니다.",f:2},
+    {w:"incentive",m:"장려금, 동기 부여",ex:"The company offers special incentives for early booking.",exko:"그 회사는 조기 예약에 대한 장려 혜택을 제공합니다.",f:2},
+    {w:"perspective",m:"관점, 시각",ex:"Try to see the problem from the customer's perspective.",exko:"고객의 관점에서 문제를 보려고 해 보세요.",f:1},
+    {w:"expertise",m:"전문 지식, 기술",ex:"Her expertise in digital marketing greatly helped the team.",exko:"그녀의 디지털 마케팅 전문 지식이 팀에 큰 도움이 됐습니다.",f:2},
+    {w:"initiative",m:"새로운 계획, 주도권",ex:"The city launched a new recycling initiative this year.",exko:"시는 올해 새로운 재활용 계획을 시작했습니다.",f:1},
+    {w:"fluctuation",m:"변동, 등락",ex:"Price fluctuation is very common in this market.",exko:"이 시장에서는 가격 변동이 매우 흔합니다.",f:2},
+    {w:"durable",m:"내구성 있는",ex:"These work shoes are durable and comfortable all day.",exko:"이 작업화는 내구성이 좋고 하루 종일 편안합니다.",f:2},
+    {w:"adjacent",m:"인접한",ex:"Our office is adjacent to the main station.",exko:"저희 사무실은 중앙역에 인접해 있습니다.",f:1},
+    {w:"exempt",m:"면제된",ex:"All students are exempt from the entrance fee today.",exko:"오늘은 모든 학생이 입장료 면제입니다.",f:2},
+    {w:"withhold",m:"보류하다, 원천 징수하다",ex:"The company may withhold payment until final delivery.",exko:"그 회사는 배송 전까지 지불을 보류할 수 있습니다.",f:2}
   ],
   900: [
-    {w:"meticulous",m:"꼼꼼한, 세심한"},{w:"prudent",m:"신중한, 분별 있는"},{w:"ambiguous",m:"애매모호한"},
-    {w:"obsolete",m:"구식의, 쓸모없어진"},{w:"rigorous",m:"엄격한, 철저한"},{w:"scarce",m:"부족한, 드문"},
-    {w:"feasible",m:"실현 가능한"},{w:"lucrative",m:"수익성 있는, 돈이 되는"},{w:"stagnant",m:"침체된, 정체된"},
-    {w:"volatile",m:"변동이 심한, 불안정한"},{w:"unprecedented",m:"전례 없는"},{w:"indispensable",m:"필수적인, 없어서는 안 될"},
-    {w:"scrutiny",m:"정밀 조사, 감시"},{w:"discrepancy",m:"불일치, 차이"},{w:"contingency",m:"만일의 사태, 비상 사태"},
-    {w:"depreciation",m:"감가상각, 가치 하락"},{w:"acquisition",m:"인수, 취득"},{w:"merger",m:"합병"},
-    {w:"liability",m:"부채, 법적 책임"},{w:"equity",m:"자본, 주식 지분"},{w:"dividend",m:"배당금"},
-    {w:"portfolio",m:"자산 구성, 포트폴리오"},{w:"audit",m:"감사, 회계 검사"},{w:"procurement",m:"조달, 구매"},
-    {w:"logistics",m:"물류, 병참"},{w:"infrastructure",m:"기반 시설, 인프라"},{w:"arbitration",m:"중재"},
-    {w:"litigation",m:"소송"},{w:"jurisdiction",m:"사법권, 관할권"},{w:"statute",m:"법령, 성문법"},
-    {w:"testify",m:"증언하다"},{w:"unanimous",m:"만장일치의"},{w:"expedite",m:"신속히 처리하다"},
-    {w:"streamline",m:"간소화하다, 효율화하다"},{w:"overhaul",m:"전면 수리, 대대적 개편"},{w:"reinstate",m:"복직시키다, 회복시키다"},
-    {w:"waive",m:"포기하다, 면제해 주다"},{w:"revoke",m:"취소하다, 철회하다"},{w:"disseminate",m:"전파하다, 널리 알리다"},
-    {w:"corroborate",m:"확증하다, 뒷받침하다"}
+    {w:"meticulous",m:"꼼꼼한, 세심한",ex:"She is meticulous about checking every single invoice.",exko:"그녀는 모든 청구서를 하나하나 꼼꼼히 확인합니다.",f:1},
+    {w:"prudent",m:"신중한, 분별 있는",ex:"It is prudent to save money for emergencies.",exko:"비상시를 대비해 돈을 저축하는 것은 신중한 일입니다.",f:1},
+    {w:"ambiguous",m:"애매모호한",ex:"His ambiguous answer confused all the clients present.",exko:"그의 애매한 답변은 참석한 모든 고객을 혼란스럽게 했습니다.",f:1},
+    {w:"obsolete",m:"구식의, 쓸모없어진",ex:"That old software became obsolete many years ago.",exko:"그 오래된 소프트웨어는 몇 년 전에 구식이 됐습니다.",f:1},
+    {w:"rigorous",m:"엄격한, 철저한",ex:"The product passed rigorous safety tests last month.",exko:"그 제품은 지난달 엄격한 안전 검사를 통과했습니다.",f:1},
+    {w:"scarce",m:"부족한, 드문",ex:"Parking spaces are very scarce near the stadium.",exko:"경기장 근처에는 주차 공간이 매우 부족합니다.",f:1},
+    {w:"feasible",m:"실현 가능한",ex:"It is not feasible to finish by Friday.",exko:"금요일까지 끝내는 것은 실현 가능하지 않습니다.",f:1},
+    {w:"lucrative",m:"수익성 있는, 돈이 되는",ex:"He signed a lucrative deal with the retailer.",exko:"그는 그 소매업체와 수익성 있는 계약을 맺었습니다.",f:1},
+    {w:"stagnant",m:"침체된, 정체된",ex:"Sales remained stagnant for three straight quarters nationwide.",exko:"매출이 전국적으로 3분기 연속 침체된 상태를 유지했습니다.",f:1},
+    {w:"volatile",m:"변동이 심한, 불안정한",ex:"Fuel prices have been extremely volatile this year.",exko:"올해 연료 가격은 변동이 극심했습니다.",f:1},
+    {w:"unprecedented",m:"전례 없는",ex:"The storm caused unprecedented damage to local farms.",exko:"그 폭풍은 지역 농장에 전례 없는 피해를 입혔습니다.",f:1},
+    {w:"indispensable",m:"필수적인, 없어서는 안 될",ex:"Her help was absolutely indispensable to the project.",exko:"그녀의 도움은 프로젝트에 절대적으로 필수적이었습니다.",f:1},
+    {w:"scrutiny",m:"정밀 조사, 감시",ex:"The budget proposal came under very close scrutiny.",exko:"그 예산안은 매우 정밀한 조사를 받게 됐습니다.",f:1},
+    {w:"discrepancy",m:"불일치, 차이",ex:"There is a discrepancy between the two reports.",exko:"두 보고서 사이에 불일치가 있습니다.",f:1},
+    {w:"contingency",m:"만일의 사태, 비상 사태",ex:"We need a contingency plan for bad weather.",exko:"악천후에 대비한 비상 계획이 필요합니다.",f:1},
+    {w:"depreciation",m:"감가상각, 가치 하락",ex:"Depreciation gradually reduced the value of the equipment.",exko:"감가상각으로 장비의 가치가 점차 줄었습니다.",f:1},
+    {w:"acquisition",m:"인수, 취득",ex:"The acquisition of the smaller firm surprised investors.",exko:"그 소규모 회사의 인수는 투자자들을 놀라게 했습니다.",f:1},
+    {w:"merger",m:"합병",ex:"The merger created the largest airline in Asia.",exko:"그 합병으로 아시아 최대 항공사가 탄생했습니다.",f:1},
+    {w:"liability",m:"부채, 법적 책임",ex:"This insurance covers liability for accidents at work.",exko:"이 보험은 직장 내 사고에 대한 법적 책임을 보장합니다.",f:1},
+    {w:"equity",m:"자본, 주식 지분",ex:"Investors bought more equity in the growing startup.",exko:"투자자들은 성장 중인 스타트업의 지분을 더 샀습니다.",f:1},
+    {w:"dividend",m:"배당금",ex:"The bank pays a dividend to shareholders every quarter.",exko:"그 은행은 매 분기 주주들에게 배당금을 지급합니다.",f:1},
+    {w:"portfolio",m:"자산 구성, 포트폴리오",ex:"She manages a diverse investment portfolio for clients.",exko:"그녀는 고객들을 위해 다양한 투자 포트폴리오를 관리합니다.",f:2},
+    {w:"audit",m:"감사, 회계 검사",ex:"The annual financial audit begins early next Monday.",exko:"연례 재무 감사가 다음 주 월요일 일찍 시작됩니다.",f:2},
+    {w:"procurement",m:"조달, 구매",ex:"The procurement team ordered new servers last week.",exko:"조달팀은 지난주에 새 서버를 주문했습니다.",f:1},
+    {w:"logistics",m:"물류, 병참",ex:"Good logistics planning keeps every delivery on time.",exko:"좋은 물류 계획은 모든 배송을 제시간에 유지합니다.",f:2},
+    {w:"infrastructure",m:"기반 시설, 인프라",ex:"The city invested heavily in new transport infrastructure.",exko:"시는 교통 기반 시설에 투자했습니다.",f:2},
+    {w:"arbitration",m:"중재",ex:"The contract dispute was settled through arbitration proceedings.",exko:"그 계약 분쟁은 중재 절차를 통해 해결됐습니다.",f:1},
+    {w:"litigation",m:"소송",ex:"The law firm faces litigation over the contract.",exko:"그 법무법인은 계약 문제로 소송에 직면해 있습니다.",f:1},
+    {w:"jurisdiction",m:"사법권, 관할권",ex:"This case falls under the federal court's jurisdiction.",exko:"이 사건은 연방 법원의 관할권에 속합니다.",f:1},
+    {w:"statute",m:"법령, 성문법",ex:"The new statute requires annual safety inspections nationwide.",exko:"새 법령은 전국적으로 연례 안전 검사를 요구합니다.",f:1},
+    {w:"testify",m:"증언하다",ex:"Two senior employees will testify at the hearing tomorrow.",exko:"고위 직원 두 명이 내일 청문회에서 증언할 것입니다.",f:1},
+    {w:"unanimous",m:"만장일치의",ex:"The board reached a unanimous decision after long discussion.",exko:"이사회는 긴 논의 끝에 만장일치 결정을 내렸습니다.",f:1},
+    {w:"expedite",m:"신속히 처리하다",ex:"We can expedite your order for a fee.",exko:"수수료를 내시면 주문을 신속히 처리해 드릴 수 있습니다.",f:1},
+    {w:"streamline",m:"간소화하다, 효율화하다",ex:"The office streamlined its slow approval process last year.",exko:"그 사무실은 작년에 느린 승인 절차를 간소화했습니다.",f:1},
+    {w:"overhaul",m:"전면 수리, 대대적 개편",ex:"The airline will completely overhaul its booking website.",exko:"그 항공사는 예약 웹사이트를 완전히 전면 개편할 것입니다.",f:1},
+    {w:"reinstate",m:"복직시키다, 회복시키다",ex:"The court ordered the company to reinstate her.",exko:"법원은 회사에 그녀를 복직시키라고 명령했습니다.",f:1},
+    {w:"waive",m:"포기하다, 면제해 주다",ex:"The hotel will waive the cancellation fee today.",exko:"그 호텔은 오늘 취소 수수료를 면제해 줄 것입니다.",f:1},
+    {w:"revoke",m:"취소하다, 철회하다",ex:"The city may revoke the restaurant's operating license.",exko:"시는 그 식당의 영업 면허를 취소할 수 있습니다.",f:1},
+    {w:"disseminate",m:"전파하다, 널리 알리다",ex:"The agency disseminated the new safety guidelines widely.",exko:"그 기관은 새 안전 지침을 널리 전파했습니다.",f:1},
+    {w:"corroborate",m:"확증하다, 뒷받침하다",ex:"The sales records corroborate the manager's earlier statement.",exko:"영업 기록이 부장의 이전 진술을 뒷받침합니다.",f:1}
   ]
 };
+
+/* ================= 함정 덱 (다의어 20 + 유사 발음 20) ================= */
+/* t = 함정 오답(일상 뜻 또는 짝꿍 단어의 뜻), p = 유사 발음 짝꿍 단어(역방향용) */
+var TRAP_DECK = [
+  {w:"resume",m:"이력서",t:"다시 시작하다",ex:"Please send your resume and cover letter today.",exko:"오늘 이력서와 자기소개서를 보내 주세요.",f:3},
+  {w:"premises",m:"건물, 부지",t:"전제",ex:"Visitors must sign in before entering the premises.",exko:"방문객은 건물에 들어가기 전에 서명해야 합니다.",f:3},
+  {w:"charge",m:"요금을 청구하다",t:"충전하다",ex:"The hotel will charge a fee for parking.",exko:"그 호텔은 주차 요금을 청구할 것입니다.",f:3},
+  {w:"outstanding",m:"미결제의",t:"뛰어난",ex:"Please pay the outstanding balance by this Friday.",exko:"이번 주 금요일까지 미결제 잔액을 지불해 주세요.",f:3},
+  {w:"board",m:"이사회",t:"판자",ex:"The board will meet to discuss the merger.",exko:"이사회가 합병을 논의하기 위해 모일 것입니다.",f:3},
+  {w:"book",m:"예약하다",t:"책",ex:"Please book a large meeting room for Tuesday morning.",exko:"화요일 아침에 큰 회의실을 예약해 주세요.",f:3},
+  {w:"fine",m:"벌금",t:"좋은",ex:"Drivers must pay a fine for illegal parking.",exko:"운전자들은 불법 주차에 대해 벌금을 내야 합니다.",f:2},
+  {w:"check",m:"수표",t:"확인하다",ex:"She paid the rent by check this month.",exko:"그녀는 이번 달 월세를 수표로 냈습니다.",f:3},
+  {w:"leave",m:"휴가",t:"떠나다",ex:"He is on paid leave until next Monday.",exko:"그는 다음 주 월요일까지 유급 휴가 중입니다.",f:3},
+  {w:"interest",m:"이자",t:"관심",ex:"The bank charges monthly interest on all loans.",exko:"은행은 모든 대출에 매달 이자를 부과합니다.",f:3},
+  {w:"novel",m:"새로운",t:"소설",ex:"The team proposed a novel approach to marketing.",exko:"팀은 마케팅에 대한 새로운 접근법을 제안했습니다.",f:2},
+  {w:"address",m:"(문제를) 다루다",t:"주소",ex:"The manager will address the staffing problem today.",exko:"부장은 오늘 인력 문제를 다룰 것입니다.",f:3},
+  {w:"party",m:"(계약) 당사자",t:"파티",ex:"Both parties signed the rental agreement this morning.",exko:"양 당사자가 오늘 아침 임대 계약서에 서명했습니다.",f:2},
+  {w:"minutes",m:"회의록",t:"분(시간)",ex:"Please read the minutes of the last meeting.",exko:"지난 회의의 회의록을 읽어 주세요.",f:3},
+  {w:"conduct",m:"수행하다",t:"행동",ex:"The agency will conduct a customer satisfaction survey.",exko:"그 기관은 고객 만족도 조사를 실시할 것입니다.",f:3},
+  {w:"subject",m:"대상",t:"과목",ex:"All prices are subject to change without notice.",exko:"모든 가격은 예고 없이 변경될 수 있습니다.",f:3},
+  {w:"capital",m:"자본",t:"수도",ex:"The company raised enough capital to expand overseas.",exko:"그 회사는 해외 확장을 위해 충분한 자본을 조달했습니다.",f:2},
+  {w:"present",m:"참석한",t:"선물",ex:"All department managers were present at the briefing.",exko:"모든 부서장이 브리핑에 참석했습니다.",f:3},
+  {w:"terms",m:"(계약) 조건",t:"용어",ex:"Please review the terms of the contract carefully.",exko:"계약 조건을 신중히 검토해 주세요.",f:3},
+  {w:"exercise",m:"(권리를) 행사하다",t:"운동하다",ex:"You may exercise your option to renew the lease.",exko:"임대차 갱신 선택권을 행사할 수 있습니다.",f:2},
+  {w:"contract",m:"계약하다",t:"연락하다",p:"contact",ex:"The hotel contracted a firm to renovate the lobby.",exko:"그 호텔은 로비 리모델링을 위해 업체와 계약했습니다.",f:3},
+  {w:"fair",m:"박람회",t:"요금",p:"fare",ex:"The job fair attracted hundreds of new graduates.",exko:"그 취업 박람회에는 수백 명의 새 졸업생이 몰렸습니다.",f:3},
+  {w:"quiet",m:"조용한",t:"꽤",p:"quite",ex:"Please keep the office quiet during phone calls.",exko:"통화 중에는 사무실을 조용히 해 주세요.",f:2},
+  {w:"price",m:"가격",t:"상",p:"prize",ex:"The price drops sharply during the winter sale.",exko:"겨울 세일 기간에는 가격이 크게 내려갑니다.",f:3},
+  {w:"adapt",m:"적응하다",t:"채택하다",p:"adopt",ex:"New staff members adapt quickly to our system.",exko:"신입 직원들은 우리 시스템에 빠르게 적응합니다.",f:2},
+  {w:"affect",m:"영향을 주다",t:"효과",p:"effect",ex:"Bad weather can affect our delivery times significantly.",exko:"악천후는 배송 시간에 큰 영향을 줄 수 있습니다.",f:3},
+  {w:"complement",m:"보완하다",t:"칭찬하다",p:"compliment",ex:"The new software complements our existing office tools.",exko:"새 소프트웨어는 기존 사무 도구들을 보완합니다.",f:2},
+  {w:"personal",m:"개인의",t:"직원, 인사과",p:"personnel",ex:"Please keep your personal belongings in the locker.",exko:"개인 소지품은 사물함에 보관해 주세요.",f:3},
+  {w:"principle",m:"원칙",t:"주요한",p:"principal",ex:"Honesty is a basic principle of our business.",exko:"정직은 우리 사업의 기본 원칙입니다.",f:2},
+  {w:"stationary",m:"고정된",t:"문구류",p:"stationery",ex:"The display is stationary and cannot be moved.",exko:"그 진열대는 고정되어 있어 옮길 수 없습니다.",f:2},
+  {w:"ensure",m:"보장하다",t:"보험에 들다",p:"insure",ex:"Please ensure that all doors are locked tonight.",exko:"오늘 밤 모든 문이 잠기도록 해 주세요.",f:3},
+  {w:"precede",m:"앞서다",t:"진행하다",p:"proceed",ex:"A short safety briefing will precede the factory tour.",exko:"공장 견학에 앞서 짧은 안전 브리핑이 있을 것입니다.",f:2},
+  {w:"accept",m:"받아들이다",t:"~을 제외하고",p:"except",ex:"We accept all major credit cards at this store.",exko:"저희 매장에서는 모든 주요 신용카드를 받습니다.",f:3},
+  {w:"access",m:"접근",t:"초과",p:"excess",ex:"Employees can access the files from home securely.",exko:"직원들은 집에서 안전하게 파일에 접근할 수 있습니다.",f:3},
+  {w:"council",m:"위원회",t:"조언",p:"counsel",ex:"The city council approved the new annual budget.",exko:"시의회가 새 연례 예산을 승인했습니다.",f:2},
+  {w:"lose",m:"잃다",t:"헐거운",p:"loose",ex:"Do not lose your boarding pass at the gate.",exko:"탑승구에서 탑승권을 잃어버리지 마세요.",f:3},
+  {w:"later",m:"나중에",t:"후자",p:"latter",ex:"We will discuss the budget in detail later today.",exko:"예산은 오늘 나중에 자세히 논의하겠습니다.",f:3},
+  {w:"thorough",m:"철저한",t:"~을 통하여",p:"through",ex:"The team did a thorough review of the data.",exko:"팀은 데이터를 철저히 검토했습니다.",f:2},
+  {w:"dessert",m:"후식",t:"사막",p:"desert",ex:"The restaurant serves a free dessert on Fridays.",exko:"그 식당은 금요일에 무료 후식을 제공합니다.",f:2},
+  {w:"cite",m:"인용하다",t:"장소",p:"site",ex:"Please cite all your sources in the report.",exko:"보고서에 모든 출처를 인용해 주세요.",f:2}
+];
+
 var BAND_INFO = {
   500: { speed: 0.140, desc: "기초 빈출 단어" },
   600: { speed: 0.160, desc: "실무 기본 단어" },
@@ -290,7 +542,10 @@ var BAND_INFO = {
   900: { speed: 0.230, desc: "고난도 저빈도 단어" }
 };
 var BANDS = [500, 600, 700, 800, 900];
+var TRAP_SPEED = 0.170;
 var SPEED_GAIN = 0.007, SPEED_MAX_BONUS = 0.13;
+function baseSpeed() { return state.band === 'trap' ? TRAP_SPEED : BAND_INFO[state.band].speed; }
+function curDeck() { return state.band === 'trap' ? TRAP_DECK : DECKS[state.band]; }
 
 /* ================= 저장소 ================= */
 function lsGet(key, fallback) {
@@ -308,7 +563,7 @@ function saveWeak(list) { lsSet('toeicRunner_weak', JSON.stringify(list)); }
 function addWeak(item, band) {
   var list = loadWeak();
   for (var i = 0; i < list.length; i++) {
-    if (list[i].w === item.w && list[i].band === band) return;
+    if (list[i].w === item.w && String(list[i].band) === String(band)) return;
   }
   list.push({ w: item.w, m: item.m, band: band });
   saveWeak(list);
@@ -317,17 +572,18 @@ function addWeak(item, band) {
 /* ================= 게임 상태 ================= */
 var state = {
   screen: 'start',        // 'start' | 'playing' | 'over'
-  band: 500,
+  band: 500,              // 점수대 숫자 또는 'trap'
   score: 0,
   lane: 1,                // 목표 레인 (0,1,2)
   lanePos: 1,             // 부드럽게 보간되는 현재 레인 위치
   gate: 0,                // 게이트 진행도 0(멀다) ~ 1(도착)
   speed: 0.14,
-  question: null,         // { item, options[3], correctLane }
+  question: null,         // { item, options[3], correctLane, dir: 'fwd'|'rev' }
   lastWord: '',
   muted: lsGet('toeicRunner_muted', '0') === '1',
-  lastWrong: null,        // { item, chosenMeaning }
+  lastWrong: null,        // { item, chosen }
   newRecord: false,
+  pendingLearn: null,     // 역방향 정답 통과 직후 읽어줄 영어 단어
   distance: 0,
   runPhase: 0,
   flashTimer: 0
@@ -346,30 +602,175 @@ function shuffle(arr) {
   return arr;
 }
 function makeQuestion() {
-  var deck = DECKS[state.band];
+  var deck = curDeck();
+  var isTrap = state.band === 'trap';
   var item = deck[Math.floor(Math.random() * deck.length)];
   var guard = 0;
   while (item.w === state.lastWord && guard++ < 8) {
     item = deck[Math.floor(Math.random() * deck.length)];
   }
   state.lastWord = item.w;
-  var pool = deck.filter(function (d) { return d.w !== item.w && !meaningsClash(d.m, item.m); });
-  shuffle(pool);
-  var options = shuffle([item.m, pool[0].m, pool[1].m]);
-  return { item: item, options: options, correctLane: options.indexOf(item.m) };
+  var dir = Math.random() < 0.5 ? 'fwd' : 'rev';
+  var options, answer;
+  if (dir === 'fwd') {
+    // 정방향: 영어 단어 → 뜻 3개. 함정 모드는 함정 오답(t)을 반드시 포함
+    answer = item.m;
+    var wrongs = [];
+    if (isTrap && item.t && !meaningsClash(item.t, item.m)) wrongs.push(item.t);
+    var pool = deck.filter(function (d) {
+      if (d.w === item.w) return false;
+      if (meaningsClash(d.m, item.m)) return false;
+      for (var i = 0; i < wrongs.length; i++) if (meaningsClash(d.m, wrongs[i])) return false;
+      return true;
+    });
+    shuffle(pool);
+    for (var i = 0; i < pool.length && wrongs.length < 2; i++) wrongs.push(pool[i].m);
+    options = shuffle([answer].concat(wrongs));
+  } else {
+    // 역방향: 한국어 뜻 → 영어 단어 3개. 함정 모드는 짝꿍 단어(p)를 우선 포함
+    answer = item.w;
+    var ww = [];
+    if (isTrap && item.p) ww.push(item.p);
+    var wpool = deck.filter(function (d) { return d.w !== item.w && ww.indexOf(d.w) === -1; });
+    if (isTrap && !item.p) {
+      // 다의어 함정: 비슷하게 생긴(첫 글자가 같은) 단어를 우선 후보로
+      var same = wpool.filter(function (d) { return d.w.charAt(0) === item.w.charAt(0); });
+      shuffle(same); shuffle(wpool);
+      wpool = same.concat(wpool.filter(function (d) { return same.indexOf(d) === -1; }));
+    } else {
+      shuffle(wpool);
+    }
+    for (var j = 0; j < wpool.length && ww.length < 2; j++) ww.push(wpool[j].w);
+    options = shuffle([answer].concat(ww));
+  }
+  return { item: item, options: options, correctLane: options.indexOf(answer), dir: dir };
 }
 
-/* ================= 음성 ================= */
-function speakWord() {
-  if (state.muted || !state.question) return;
+/* ================= 배경소음 (WebAudio 생성, 파일 없음) ================= */
+var noise = {
+  ctx: null, gain: null, src: null, hum: null,
+  // 'off' | 'white' | 'exam' (구버전 'rain' 값은 'off'로 이관)
+  mode: (function () { var m = lsGet('toeicRunner_noise', 'off'); return (m === 'white' || m === 'exam') ? m : 'off'; })(),
+  ducked: false
+};
+var DUCK_GAIN = 0.008;
+function noiseBaseGain() { return noise.mode === 'exam' ? 0.06 : 0.055; }
+function setNoiseGain(v, tau) {
+  if (!noise.gain || !noise.ctx) return;
+  try { noise.gain.gain.setTargetAtTime(v, noise.ctx.currentTime, tau || 0.1); } catch (e) {}
+}
+function ensureNoiseCtx() {
+  if (!noise.ctx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try {
+      noise.ctx = new AC();
+      noise.gain = noise.ctx.createGain();
+      noise.gain.gain.value = 0;
+      noise.gain.connect(noise.ctx.destination);
+    } catch (e) { return false; }
+  }
+  if (noise.ctx.state === 'suspended') { try { noise.ctx.resume(); } catch (e) {} }
+  return true;
+}
+function makeNoiseBuffer(brown) {
+  var len = noise.ctx.sampleRate * 2;
+  var buf = noise.ctx.createBuffer(1, len, noise.ctx.sampleRate);
+  var d = buf.getChannelData(0);
+  var last = 0;
+  for (var i = 0; i < len; i++) {
+    var white = Math.random() * 2 - 1;
+    if (brown) { last = (last + 0.02 * white) / 1.02; d[i] = last * 3.2; }
+    else d[i] = white;
+  }
+  return buf;
+}
+function stopNoiseSrc() {
+  if (noise.src) {
+    try { noise.src.stop(); } catch (e) {}
+    try { noise.src.disconnect(); } catch (e) {}
+    noise.src = null;
+  }
+  if (noise.hum) {
+    try { noise.hum.stop(); } catch (e) {}
+    try { noise.hum.disconnect(); } catch (e) {}
+    noise.hum = null;
+  }
+}
+function startNoise() {
+  if (state.muted || noise.mode === 'off') { stopNoise(); return; }
+  if (!ensureNoiseCtx()) return;
+  stopNoiseSrc();
+  var src = noise.ctx.createBufferSource();
+  src.buffer = makeNoiseBuffer(false);
+  src.loop = true;
+  if (noise.mode === 'exam') {
+    // 시험장 룸톤: 백색소음을 로우패스로 부드럽게 깎은 환기 히스 + 아주 약한 저음 hum (균일하게, 물소리 아님)
+    var f = noise.ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 620;
+    src.connect(f);
+    f.connect(noise.gain);
+    var hum = noise.ctx.createOscillator();
+    hum.type = 'sine';
+    hum.frequency.value = 55;
+    var humGain = noise.ctx.createGain();
+    humGain.gain.value = 0.12;
+    hum.connect(humGain);
+    humGain.connect(noise.gain);
+    noise.hum = hum;
+    try { hum.start(); } catch (e) {}
+  } else {
+    src.connect(noise.gain);
+  }
+  noise.src = src;
+  try { src.start(); } catch (e) {}
+  setNoiseGain(noise.ducked ? DUCK_GAIN : noiseBaseGain(), 0.3);
+}
+function stopNoise() {
+  setNoiseGain(0, 0.08);
+  stopNoiseSrc();
+}
+function renderNoiseBtn() {
+  var b = $('noiseBtn');
+  b.textContent = noise.mode === 'off' ? '배경소음 끔' : (noise.mode === 'white' ? '백색소음' : '시험장');
+  b.classList.toggle('off', noise.mode === 'off');
+}
+/* 발화 중 더킹: 읽는 동안 배경소음을 확 낮추고 끝나면 복원 */
+var speakSeq = 0, duckTimer = null;
+function duckStart() {
+  speakSeq++;
+  if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
+  noise.ducked = true;
+  setNoiseGain(DUCK_GAIN, 0.06);
+}
+function duckEnd() {
+  noise.ducked = false;
+  if (!state.muted && noise.mode !== 'off') setNoiseGain(noiseBaseGain(), 0.35);
+}
+
+/* ================= 음성 (영어만 — 한국어 텍스트는 절대 넣지 않음) ================= */
+function speakText(text, cancelFirst) {
+  if (state.muted || !text) return;
   if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
   try {
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(state.question.item.w);
+    if (cancelFirst) window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
     u.rate = 0.9;
+    duckStart();
+    var mySeq = speakSeq;
+    // onend가 안 오는 환경을 위한 안전 타임아웃
+    duckTimer = setTimeout(function () { if (mySeq === speakSeq) duckEnd(); }, 1000 + text.length * 120);
+    u.onend = function () { if (mySeq === speakSeq) { if (duckTimer) clearTimeout(duckTimer); duckEnd(); } };
+    u.onerror = function () { if (mySeq === speakSeq) { if (duckTimer) clearTimeout(duckTimer); duckEnd(); } };
     window.speechSynthesis.speak(u);
   } catch (e) {}
+}
+function speakWord() {
+  // 정방향 문제의 영어 단어만 읽음 (스피커 버튼/출제용)
+  if (!state.question || state.question.dir !== 'fwd') return;
+  speakText(state.question.item.w, true);
 }
 
 /* ================= 화면 전환 ================= */
@@ -379,7 +780,7 @@ function showScreen(name) {
   $('startScreen').classList.toggle('hidden', name !== 'start');
   $('gameScreen').classList.toggle('hidden', name === 'start');
   $('overScreen').classList.toggle('hidden', name !== 'over');
-  if (name === 'start') { renderBandList(); renderWeakLists(); }
+  if (name === 'start') { renderBandList(); renderTrapBest(); renderWeakLists(); }
 }
 
 function startGame(band) {
@@ -388,53 +789,91 @@ function startGame(band) {
   state.lane = 1;
   state.lanePos = 1;
   state.gate = 0;
-  state.speed = BAND_INFO[band].speed;
+  state.speed = baseSpeed();
   state.lastWord = '';
   state.lastWrong = null;
   state.newRecord = false;
+  state.pendingLearn = null;
   state.distance = 0;
-  $('bandTag').textContent = band + '점대';
+  $('bandTag').textContent = band === 'trap' ? '함정 모드' : band + '점대';
   $('scoreText').textContent = '0';
   nextQuestion();
   showScreen('playing');
   resizeCanvas();
+  startNoise();
 }
 
 function nextQuestion() {
+  var learn = state.pendingLearn;
+  state.pendingLearn = null;
   state.question = makeQuestion();
   state.gate = 0;
-  $('wordText').textContent = state.question.item.w;
-  speakWord();
+  var q = state.question;
+  $('wordText').textContent = q.dir === 'fwd' ? q.item.w : q.item.m;
+  $('dirHint').textContent = q.dir === 'fwd' ? '뜻을 고르세요' : '단어를 고르세요';
+  // 역방향에서는 스피커 버튼 숨김 (정답을 알려주는 꼴 방지)
+  $('speakBtn').style.visibility = q.dir === 'fwd' ? 'visible' : 'hidden';
+  if (learn) speakText(learn, true);            // 직전 역방향 정답 단어를 먼저 복습
+  if (q.dir === 'fwd') speakText(q.item.w, !learn);
 }
 
+var FREQ_LINES = {
+  3: "토익 단골 단어 · 빈출도 ★★★★★ — 이건 매 시험 나오는 단어야",
+  2: "자주 나오는 단어 · 빈출도 ★★★☆☆",
+  1: "고난도 단어 · 빈출도 ★★☆☆☆ — 어려워서 봐준다, 그래도 외워"
+};
 function gameOver() {
   var q = state.question;
-  var chosenMeaning = q.options[state.lane];
-  state.lastWrong = { item: q.item, chosenMeaning: chosenMeaning };
-  addWeak(q.item, state.band);
+  var chosen = q.options[state.lane];
+  state.lastWrong = { item: q.item, chosen: chosen };
+  var weakTag = state.band === 'trap' ? '함정' : state.band;
+  // 반복 실수 판정: 이번 단어가 이미 약점 목록에 있었는지 (추가 전에 확인)
+  var isRepeat = loadWeak().some(function (x) { return x.w === q.item.w && String(x.band) === String(weakTag); });
+  addWeak(q.item, weakTag);
+  // 반복 실수: 조롱 없이 사실만 강조 — 배지 + 카드 하단에 쌍 반복
+  $('repeatBadge').classList.toggle('hidden', !isRepeat);
+  $('pairRepeat').classList.toggle('hidden', !isRepeat);
   var prevBest = getBest(state.band);
   state.newRecord = state.score > prevBest;
   if (state.newRecord) setBest(state.band, state.score);
   $('finalScore').textContent = state.score;
   $('bestScore').textContent = getBest(state.band);
   $('newRecord').textContent = state.newRecord && state.score > 0 ? '최고기록 경신!' : '';
-  $('wrongCard').innerHTML =
-    '<span class="ww"></span><br>' +
-    '정답: <span class="ok"></span><br>' +
-    '내가 고른 뜻: <span class="mine"></span>';
-  $('wrongCard').querySelector('.ww').textContent = q.item.w;
-  $('wrongCard').querySelector('.ok').textContent = q.item.m;
-  $('wrongCard').querySelector('.mine').textContent = chosenMeaning;
+  // 학습 카드: 방향에 따라 큰 쌍의 순서가 바뀜
+  if (q.dir === 'fwd') {
+    $('pairLeft').textContent = q.item.w;
+    $('pairRight').textContent = q.item.m;
+    $('pairLeft2').textContent = q.item.w;
+    $('pairRight2').textContent = q.item.m;
+  } else {
+    $('pairLeft').textContent = q.item.m;
+    $('pairRight').textContent = q.item.w;
+    $('pairLeft2').textContent = q.item.m;
+    $('pairRight2').textContent = q.item.w;
+  }
+  $('myPick').textContent = "너는 '" + chosen + "'를 골랐어";
+  $('freqLine').textContent = FREQ_LINES[q.item.f] || FREQ_LINES[2];
+  $('exText').textContent = q.item.ex;
+  $('exkoText').textContent = q.item.exko;
   showScreen('over');
   renderWeakLists();
+  // 강한 각인 연출: 흔들림 + 붉은 플래시 + 도장 팝 + 정답 단어 다시 읽기
+  var app = $('app');
+  app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
+  var flash = $('redFlash');
+  flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+  var card = $('wrongCard');
+  card.classList.remove('stamp'); void card.offsetWidth; card.classList.add('stamp');
+  speakText(q.item.w, true);
 }
 
 function judge() {
   if (state.lane === state.question.correctLane) {
     state.score++;
     $('scoreText').textContent = state.score;
-    state.speed = Math.min(BAND_INFO[state.band].speed + SPEED_MAX_BONUS,
-                           state.speed + SPEED_GAIN);
+    state.speed = Math.min(baseSpeed() + SPEED_MAX_BONUS, state.speed + SPEED_GAIN);
+    // 역방향을 맞히면 정답 영어 단어를 한 번 읽어줘서 학습으로 연결
+    if (state.question.dir === 'rev') state.pendingLearn = state.question.item.w;
     state.flashTimer = 0.55;
     nextQuestion();
   } else {
@@ -474,13 +913,15 @@ function resizeCanvas() {
 }
 window.addEventListener('resize', resizeCanvas);
 
+function horizonY() { return CH * 0.30; }
 function roadHalfWidth(y) {
-  var horizon = CH * 0.34, bottom = CH;
+  var horizon = horizonY(), bottom = CH;
   var t = (y - horizon) / Math.max(1, bottom - horizon);
   t = Math.max(0, Math.min(1, t));
   return (CW * 0.055) + (CW * 0.46 - CW * 0.055) * t;
 }
 function laneX(laneFloat, y) { return CW / 2 + (laneFloat - 1) * roadHalfWidth(y) * 0.66; }
+function projY(z) { return horizonY() + (CH - horizonY()) * Math.pow(Math.max(0, Math.min(1, z)), 1.6); }
 function roundRect(x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -492,151 +933,330 @@ function roundRect(x, y, w, h, r) {
 }
 
 function drawCloud(x, y, s) {
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
   ctx.beginPath();
-  ctx.arc(x, y, 16 * s, 0, Math.PI * 2);
-  ctx.arc(x + 18 * s, y + 3 * s, 12 * s, 0, Math.PI * 2);
-  ctx.arc(x - 18 * s, y + 4 * s, 11 * s, 0, Math.PI * 2);
-  ctx.arc(x + 4 * s, y - 6 * s, 12 * s, 0, Math.PI * 2);
+  ctx.arc(x, y, 13 * s, 0, Math.PI * 2);
+  ctx.arc(x + 15 * s, y + 3 * s, 10 * s, 0, Math.PI * 2);
+  ctx.arc(x - 15 * s, y + 4 * s, 9 * s, 0, Math.PI * 2);
+  ctx.arc(x + 3 * s, y - 5 * s, 10 * s, 0, Math.PI * 2);
   ctx.fill();
 }
 
-function drawCharacter(x, y, scale) {
-  var bob = Math.sin(state.runPhase * 2) * 2.4 * scale;
-  var legSwing = Math.sin(state.runPhase * 2) * 9 * scale;
-  ctx.save();
-  ctx.translate(x, y + bob);
-  ctx.scale(scale, scale);
-  // 그림자
-  ctx.fillStyle = 'rgba(33,52,74,0.20)';
-  ctx.beginPath(); ctx.ellipse(0, 30 - bob, 17, 5, 0, 0, Math.PI * 2); ctx.fill();
-  // 다리 (달리는 동작)
+/* ---- 길가 오브젝트 (작고 옅게 — 배경은 거들 뿐) ---- */
+var SCENERY = [];
+(function () {
+  var types = ['tree', 'lamp', 'tree', 'bush', 'house', 'tree', 'lamp', 'bush'];
+  for (var i = 0; i < 16; i++) {
+    SCENERY.push({ off: i / 16, side: i % 2 ? 1 : -1, type: types[i % types.length], j: ((i * 37) % 10) / 10 });
+  }
+})();
+function drawTree(x, groundY, s) {
+  ctx.strokeStyle = 'rgba(140,110,85,0.8)';
+  ctx.lineWidth = 3 * s; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, groundY); ctx.lineTo(x, groundY - 14 * s); ctx.stroke();
+  ctx.fillStyle = 'rgba(130,195,145,0.75)';
+  ctx.beginPath();
+  ctx.arc(x, groundY - 22 * s, 10 * s, 0, Math.PI * 2);
+  ctx.arc(x - 7 * s, groundY - 16 * s, 7 * s, 0, Math.PI * 2);
+  ctx.arc(x + 7 * s, groundY - 16 * s, 7 * s, 0, Math.PI * 2);
+  ctx.fill();
+}
+function drawLamp(x, groundY, s) {
+  ctx.strokeStyle = 'rgba(120,135,150,0.8)';
+  ctx.lineWidth = 2.4 * s; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, groundY); ctx.lineTo(x, groundY - 30 * s); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,230,150,0.9)';
+  ctx.beginPath(); ctx.arc(x, groundY - 32 * s, 3.4 * s, 0, Math.PI * 2); ctx.fill();
+}
+function drawHouse(x, groundY, s) {
+  ctx.fillStyle = 'rgba(235,225,205,0.8)';
+  ctx.fillRect(x - 13 * s, groundY - 14 * s, 26 * s, 14 * s);
+  ctx.fillStyle = 'rgba(200,140,120,0.8)';
+  ctx.beginPath();
+  ctx.moveTo(x - 15 * s, groundY - 14 * s);
+  ctx.lineTo(x, groundY - 23 * s);
+  ctx.lineTo(x + 15 * s, groundY - 14 * s);
+  ctx.closePath(); ctx.fill();
+}
+function drawBush(x, groundY, s) {
+  ctx.fillStyle = 'rgba(150,205,160,0.7)';
+  ctx.beginPath();
+  ctx.arc(x, groundY - 4 * s, 7 * s, 0, Math.PI * 2);
+  ctx.arc(x - 6 * s, groundY - 2 * s, 5 * s, 0, Math.PI * 2);
+  ctx.arc(x + 6 * s, groundY - 2 * s, 5 * s, 0, Math.PI * 2);
+  ctx.fill();
+}
+function drawScenery() {
+  var items = [];
+  for (var i = 0; i < SCENERY.length; i++) {
+    var s = SCENERY[i];
+    var z = (s.off + state.distance * 0.02) % 1;
+    if (z < 0.03) continue;
+    items.push({ s: s, z: z });
+  }
+  items.sort(function (a, b) { return a.z - b.z; }); // 먼 것부터
+  for (var k = 0; k < items.length; k++) {
+    var it = items[k], sc = it.s;
+    var y = projY(it.z);
+    var scale = (0.35 + 0.85 * it.z) * (sc.type === 'house' ? Math.min(1, it.z + 0.35) : 1);
+    var x = CW / 2 + sc.side * (roadHalfWidth(y) + (24 + sc.j * 34) * (0.35 + it.z));
+    if (sc.type === 'tree') drawTree(x, y + 2, scale);
+    else if (sc.type === 'lamp') drawLamp(x, y + 2, scale);
+    else if (sc.type === 'house') drawHouse(x, y + 2, scale);
+    else drawBush(x, y + 2, scale);
+  }
+}
+
+/* ---- 캐릭터: 뒤에서 본 러너 (서브웨이 서퍼스 시점) ---- */
+function drawLeg(side, phase) {
+  var lift = Math.max(0, Math.sin(phase)) * 10;         // 스윙 중인 발은 들림
+  var footX = side * 7 + Math.sin(phase) * 3;
+  var footY = -3 - lift;
+  // 다리 (허벅지→무릎→발, 바지)
   ctx.strokeStyle = '#30507a';
-  ctx.lineWidth = 6; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-4, 12); ctx.lineTo(-4 + legSwing, 27); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(5, 12); ctx.lineTo(5 - legSwing, 27); ctx.stroke();
-  // 몸통 (후드티)
-  ctx.fillStyle = '#ff8a5c';
-  roundRect(-13, -12, 26, 27, 10); ctx.fill();
-  // 배낭
-  ctx.fillStyle = '#3f9de0';
-  roundRect(-19, -8, 8, 18, 4); ctx.fill();
-  // 팔
+  ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(side * 6, -44);
+  ctx.lineTo(side * 7.5, -24 - lift * 0.35);
+  ctx.lineTo(footX, footY - 3);
+  ctx.stroke();
+  if (lift > 3) {
+    // 들린 발: 신발 밑창이 보임 (빨간 솔 + 트레드)
+    ctx.fillStyle = '#e8e4de';
+    ctx.beginPath(); ctx.ellipse(footX, footY, 7, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d8402e';
+    ctx.beginPath(); ctx.ellipse(footX, footY, 5.4, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(120,20,10,0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(footX - 4, footY - 1.5); ctx.lineTo(footX + 4, footY - 1.5);
+    ctx.moveTo(footX - 4, footY + 1.2); ctx.lineTo(footX + 4, footY + 1.2);
+    ctx.stroke();
+  } else {
+    // 디딘 발: 뒤에서 본 운동화
+    ctx.fillStyle = '#f4f2ee';
+    roundRect(footX - 6.5, footY - 5, 13, 6, 3); ctx.fill();
+    ctx.fillStyle = '#d8402e';
+    ctx.fillRect(footX - 6.5, footY - 1.6, 13, 2);
+  }
+}
+function drawArm(side, phase) {
+  var swing = Math.sin(phase);
+  var sx = side * 17, sy = -76;
+  var ex = sx + side * 5, ey = sy + 15 + swing * 3;
+  var hx = ex - side * 3, hy = ey + 11 - Math.abs(swing) * 2;
   ctx.strokeStyle = '#ff8a5c';
-  ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.moveTo(11, -4); ctx.lineTo(17, 6 - legSwing * 0.6); ctx.stroke();
-  // 머리
+  ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
   ctx.fillStyle = '#ffd9b3';
-  ctx.beginPath(); ctx.arc(1, -24, 12, 0, Math.PI * 2); ctx.fill();
-  // 머리카락
+  ctx.beginPath(); ctx.arc(hx, hy, 4.2, 0, Math.PI * 2); ctx.fill();
+}
+function drawCharacter(x, groundY, scale) {
+  var ph = state.runPhase * 2;
+  var stride = Math.sin(ph);
+  // 그림자 (발걸음에 맞춰 펄싱)
+  var shW = 30 + Math.abs(stride) * 7;
+  ctx.fillStyle = 'rgba(30,45,66,' + (0.24 - Math.abs(stride) * 0.06).toFixed(3) + ')';
+  ctx.beginPath(); ctx.ellipse(x, groundY + 5, shW, 7, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save();
+  ctx.translate(x, groundY - Math.abs(Math.sin(ph)) * 3.2 * scale);
+  ctx.rotate(stride * 0.03);
+  ctx.scale(scale, scale);
+  // 다리 (교대 스트라이드)
+  drawLeg(-1, ph);
+  drawLeg(1, ph + Math.PI);
+  // 팔 (반대쪽 다리와 교대로 펌핑) — 몸통 뒤쪽에 살짝 가려지게 먼저 그림
+  drawArm(-1, ph + Math.PI);
+  drawArm(1, ph);
+  // 몸통 (후드티 뒷모습)
+  ctx.fillStyle = '#ff8a5c';
+  roundRect(-17, -84, 34, 44, 12); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.08)';
+  roundRect(-17, -48, 34, 8, 4); ctx.fill();
+  // 후드 (목 뒤 볼록)
+  ctx.fillStyle = '#f07a48';
+  ctx.beginPath(); ctx.arc(0, -83, 10.5, Math.PI, Math.PI * 2); ctx.fill();
+  ctx.fillRect(-10.5, -84, 21, 4);
+  // 백팩 스트랩 (어깨→가방)
+  ctx.strokeStyle = '#2f7ab5';
+  ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-12, -81); ctx.quadraticCurveTo(-15, -68, -12.5, -57); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(12, -81); ctx.quadraticCurveTo(15, -68, 12.5, -57); ctx.stroke();
+  // 백팩 (달릴 때 출렁)
+  var packBounce = Math.sin(ph - 0.7) * 1.8;
+  ctx.fillStyle = '#3f9de0';
+  roundRect(-13, -79 + packBounce, 26, 31, 8); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(-13, -66 + packBounce); ctx.lineTo(13, -66 + packBounce); ctx.stroke();
+  ctx.fillStyle = '#3585c4';
+  roundRect(-8, -61 + packBounce, 16, 11, 4); ctx.fill();
+  // 머리 (뒷모습 — 머리카락이 대부분)
+  ctx.fillStyle = '#ffd9b3';
+  ctx.fillRect(-3.5, -90, 7, 6);
   ctx.fillStyle = '#5b3a29';
-  ctx.beginPath(); ctx.arc(1, -28, 12, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
-  ctx.fillRect(-11, -29, 24, 4);
-  // 눈
-  ctx.fillStyle = '#21344a';
-  ctx.beginPath(); ctx.arc(5.5, -23, 1.7, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -95, 11.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  ctx.beginPath(); ctx.arc(-3.5, -99, 5, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
-function fitText(text, maxWidth, baseSize, weight) {
-  var size = baseSize;
-  ctx.font = weight + ' ' + size + 'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-  while (ctx.measureText(text).width > maxWidth && size > 8) {
-    size -= 1;
-    ctx.font = weight + ' ' + size + 'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+/* ---- 게이트 텍스트: 최소 13px 하한, 최대 두 줄 ---- */
+var GATE_MIN_FONT = 13;
+function splitLines(text, maxW) {
+  var lines = [], cur = '';
+  for (var i = 0; i < text.length; i++) {
+    var next = cur + text.charAt(i);
+    if (cur && ctx.measureText(next).width > maxW) { lines.push(cur); cur = text.charAt(i); }
+    else cur = next;
   }
-  return size;
+  if (cur) lines.push(cur);
+  return lines;
+}
+function gateTextLayout(text, maxW, maxH) {
+  var size = Math.max(GATE_MIN_FONT, Math.min(30, Math.floor(maxH * 0.42)));
+  var lines = null;
+  while (true) {
+    ctx.font = '900 ' + size + 'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    lines = splitLines(text, maxW);
+    var fits = lines.length <= 2 && lines.length * size * 1.22 <= maxH - 4;
+    if (fits || size <= GATE_MIN_FONT) break;
+    size -= 1;
+  }
+  if (lines.length > 2) lines = [lines[0], lines.slice(1).join('')];
+  return { size: size, lines: lines };
 }
 
 function draw() {
   if (state.screen === 'start' || CW === 0) return;
-  var horizon = CH * 0.34;
-  // 하늘
-  var sky = ctx.createLinearGradient(0, 0, 0, horizon * 1.15);
-  sky.addColorStop(0, '#8fd0f5'); sky.addColorStop(1, '#dff6ff');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, CW, horizon * 1.15);
-  // 구름
-  var t = state.distance * 0.15;
-  drawCloud(((140 - t * 0.4) % (CW + 120) + CW + 120) % (CW + 120) - 60, CH * 0.10, 1.0);
-  drawCloud(((330 - t * 0.25) % (CW + 140) + CW + 140) % (CW + 140) - 70, CH * 0.19, 0.7);
-  drawCloud(((60 - t * 0.55) % (CW + 100) + CW + 100) % (CW + 100) - 50, CH * 0.24, 0.55);
-  // 언덕/풀밭
-  ctx.fillStyle = '#b5e6c3';
-  ctx.fillRect(0, horizon, CW, CH - horizon);
-  ctx.fillStyle = '#a2dcb1';
-  ctx.beginPath(); ctx.ellipse(CW * 0.08, horizon + 4, CW * 0.30, 16, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(CW * 0.95, horizon + 4, CW * 0.28, 14, 0, 0, Math.PI * 2); ctx.fill();
-  // 도로
+  var horizon = horizonY();
   var cx = CW / 2;
-  ctx.fillStyle = '#93a5bd';
+  // 하늘 (옅게)
+  var sky = ctx.createLinearGradient(0, 0, 0, horizon * 1.2);
+  sky.addColorStop(0, '#a8d8f8'); sky.addColorStop(1, '#e8f8ff');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, CW, horizon * 1.2);
+  // 해 + 구름 (작고 옅게)
+  ctx.fillStyle = 'rgba(255,240,170,0.8)';
+  ctx.beginPath(); ctx.arc(CW * 0.84, CH * 0.07, 15, 0, Math.PI * 2); ctx.fill();
+  var t = state.distance * 0.15;
+  drawCloud(((140 - t * 0.4) % (CW + 120) + CW + 120) % (CW + 120) - 60, CH * 0.09, 0.85);
+  drawCloud(((330 - t * 0.25) % (CW + 140) + CW + 140) % (CW + 140) - 70, CH * 0.17, 0.6);
+  // 먼 산 실루엣 (옅은 파랑)
+  ctx.fillStyle = 'rgba(150,190,225,0.45)';
+  ctx.beginPath();
+  ctx.moveTo(0, horizon);
+  ctx.lineTo(CW * 0.18, horizon - CH * 0.045);
+  ctx.lineTo(CW * 0.38, horizon);
+  ctx.lineTo(CW * 0.62, horizon - CH * 0.06);
+  ctx.lineTo(CW * 0.85, horizon);
+  ctx.lineTo(CW, horizon - CH * 0.03);
+  ctx.lineTo(CW, horizon);
+  ctx.closePath(); ctx.fill();
+  // 풀밭 (옅은 초록)
+  ctx.fillStyle = '#c9ecd2';
+  ctx.fillRect(0, horizon, CW, CH - horizon);
+  // 도로
+  var roadGrad = ctx.createLinearGradient(0, horizon, 0, CH);
+  roadGrad.addColorStop(0, '#a7b8cc'); roadGrad.addColorStop(1, '#8b9eb6');
+  ctx.fillStyle = roadGrad;
   ctx.beginPath();
   ctx.moveTo(cx - roadHalfWidth(horizon), horizon);
   ctx.lineTo(cx + roadHalfWidth(horizon), horizon);
   ctx.lineTo(cx + roadHalfWidth(CH), CH);
   ctx.lineTo(cx - roadHalfWidth(CH), CH);
   ctx.closePath(); ctx.fill();
-  // 차선 (스크롤)
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  // 길가 오브젝트 (도로 뒤, 게이트보다 먼저)
+  drawScenery();
+  // 차선 마킹 (다가오며 커지는 흐름)
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
   ctx.lineCap = 'round';
-  var segs = 7;
+  var segs = 7, dashPhase = (state.distance * 0.045) % 1;
   for (var l = 0; l < 2; l++) {
     var laneLine = l === 0 ? 0.665 : 1.335;
     for (var i = 0; i < segs; i++) {
-      var p = ((i + (state.distance * 0.012) % 1) / segs);
-      var p2 = p + 0.45 / segs;
-      var y1 = horizon + (CH - horizon) * Math.pow(p, 1.6);
-      var y2 = horizon + (CH - horizon) * Math.pow(Math.min(1, p2), 1.6);
+      var p = (i + dashPhase) / segs;
+      if (p >= 1) continue;
+      var y1 = projY(p), y2 = projY(Math.min(1, p + 0.42 / segs));
       if (y2 <= y1) continue;
       var x1 = cx + (laneLine - 1) * roadHalfWidth(y1) * 0.66;
       var x2 = cx + (laneLine - 1) * roadHalfWidth(y2) * 0.66;
-      ctx.lineWidth = 1 + 4 * p;
+      ctx.lineWidth = 1 + 4.5 * p;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     }
   }
   // 도로 가장자리
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(cx - roadHalfWidth(horizon), horizon); ctx.lineTo(cx - roadHalfWidth(CH), CH);
   ctx.moveTo(cx + roadHalfWidth(horizon), horizon); ctx.lineTo(cx + roadHalfWidth(CH), CH);
   ctx.stroke();
 
-  /* 게이트 (다가오는 간판) */
+  /* 게이트 (지평선에서 커지며 다가오는 간판 보드) */
   if (state.question) {
     var g = Math.min(1, state.gate);
-    var gp = Math.pow(g, 1.55);
-    var gateY = horizon + (CH * 0.90 - horizon) * gp;
+    var ge = Math.pow(g, 1.45);
+    var gateY = horizon + (CH * 0.93 - horizon) * ge;
     var halfW = roadHalfWidth(gateY);
     var laneW = halfW * 0.66;
-    var signW = laneW * 0.94, signH = (26 + 62 * gp);
-    var topY = gateY - signH - 30 * gp - 4;
+    var boardW = Math.max(52, laneW * 0.99);
+    var boardH = 26 + 86 * Math.pow(g, 1.25);
+    var postH = 8 + 26 * g;
+    var boardTop = gateY - postH - boardH;
+    var pass = Math.max(0, (g - 0.93) / 0.07);   // 통과 순간 스치며 지나감
     // 기둥 + 상단 바
     ctx.fillStyle = '#5b7186';
-    ctx.fillRect(cx - halfW - 3, topY - 4, 5, gateY - topY + 4);
-    ctx.fillRect(cx + halfW - 2, topY - 4, 5, gateY - topY + 4);
-    ctx.fillRect(cx - halfW - 5, topY - 7, halfW * 2 + 10, 6);
+    ctx.fillRect(cx - halfW - 3, boardTop - 5, 5, gateY - boardTop + 5);
+    ctx.fillRect(cx + halfW - 2, boardTop - 5, 5, gateY - boardTop + 5);
+    ctx.fillRect(cx - halfW - 5, boardTop - 8, halfW * 2 + 10, 6);
     var colors = ['#ffd9d2', '#d2ecff', '#fff3bf'];
     var borders = ['#e2703a', '#3f7fbf', '#d9a404'];
     for (var k = 0; k < 3; k++) {
-      var sx = cx + (k - 1) * laneW - signW / 2;
+      var bx = cx + (k - 1) * laneW - boardW / 2 + pass * (k - 1) * 30;
+      var by = boardTop + pass * 40;
+      ctx.save();
+      ctx.globalAlpha = 1 - pass * 0.45;
+      // 보드 그림자
+      ctx.fillStyle = 'rgba(30,45,66,0.18)';
+      roundRect(bx + 3, by + 4, boardW, boardH, 8); ctx.fill();
       ctx.fillStyle = colors[k];
       ctx.strokeStyle = borders[k];
-      ctx.lineWidth = Math.max(1, 3 * gp + 0.6);
-      roundRect(sx, topY, signW, signH, 7 * gp + 2);
+      ctx.lineWidth = Math.max(1.2, 3.2 * g + 0.6);
+      roundRect(bx, by, boardW, boardH, 8);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#21344a';
+      // 뜻/단어 텍스트 (진한 남색, 굵게, 최소 크기 보장)
+      var layout = gateTextLayout(state.question.options[k], boardW - 10, boardH - 6);
+      ctx.font = '900 ' + layout.size + 'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+      ctx.fillStyle = '#16283d';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      fitText(state.question.options[k], signW - 8, 13 + 15 * gp, '800');
-      ctx.fillText(state.question.options[k], sx + signW / 2, topY + signH / 2 + 1, signW - 6);
+      var lh = layout.size * 1.22;
+      var startY = by + boardH / 2 - (layout.lines.length - 1) * lh / 2;
+      for (var li = 0; li < layout.lines.length; li++) {
+        ctx.fillText(layout.lines[li], bx + boardW / 2, startY + li * lh, boardW - 6);
+      }
+      ctx.restore();
     }
     // 바닥 판정선
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
     ctx.fillRect(cx - halfW, gateY - 2, halfW * 2, 3);
   }
 
+  /* 스피드 라인 (속도가 오를 때만 가볍게) */
+  var bonus = state.speed - baseSpeed();
+  if (bonus > 0.02 && state.screen === 'playing') {
+    ctx.strokeStyle = 'rgba(255,255,255,' + Math.min(0.32, bonus * 2.4).toFixed(3) + ')';
+    ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (var si = 0; si < 6; si++) {
+      var sy = ((si * 67 + state.distance * 14) % Math.max(1, CH - 60)) + 30;
+      var sx = si % 2 ? CW - 14 - (si * 23) % 30 : 14 + (si * 19) % 30;
+      var len = 18 + bonus * 160;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + (si % 2 ? len : -len) * 0.4, sy + len * 0.25); ctx.stroke();
+    }
+  }
+
   /* 캐릭터 */
   var playerY = CH * 0.90;
   var px = laneX(state.lanePos, playerY);
-  drawCharacter(px, playerY - 34, 1.05);
+  drawCharacter(px, playerY, 1.12);
 }
 
 /* ================= 메인 루프 ================= */
@@ -686,58 +1306,78 @@ function renderBandList() {
     });
   }
 }
+function renderTrapBest() {
+  $('trapBest').textContent = '최고 ' + getBest('trap') + '점';
+}
+function weakBandLabel(band) { return band === '함정' ? '함정' : band + '점대'; }
 function weakItemHTML(item) {
   return '<div class="weakItem"><span class="w"></span><span class="m"></span>' +
-    '<span class="band">' + item.band + '점대</span>' +
+    '<span class="band">' + weakBandLabel(item.band) + '</span>' +
     '<button class="del" data-w="' + item.w + '" data-band="' + item.band + '" aria-label="삭제">×</button></div>';
 }
 function renderWeakLists() {
+  // 복습 목록은 시작 화면에만 표시 (게임 오버 화면에는 표시하지 않음)
   var list = loadWeak();
   var html = list.length ? list.map(weakItemHTML).join('')
                          : '<div class="emptyWeak">아직 틀린 단어가 없어요. 게임을 플레이해 보세요!</div>';
-  $('weakListStart').innerHTML = html;
-  $('weakListOver').innerHTML = html;
+  var c = $('weakListStart');
+  c.innerHTML = html;
   $('clearWeakBtn').classList.toggle('hidden', list.length === 0);
-  // 뜻/단어는 textContent로 안전하게 채움
-  var containers = [$('weakListStart'), $('weakListOver')];
-  containers.forEach(function (c) {
-    var items = c.querySelectorAll('.weakItem');
-    for (var i = 0; i < items.length; i++) {
-      items[i].querySelector('.w').textContent = list[i].w;
-      items[i].querySelector('.m').textContent = list[i].m;
-    }
-    var dels = c.querySelectorAll('.del');
-    for (var j = 0; j < dels.length; j++) {
-      dels[j].addEventListener('click', function () {
-        var w = this.getAttribute('data-w'), b = parseInt(this.getAttribute('data-band'), 10);
-        saveWeak(loadWeak().filter(function (x) { return !(x.w === w && x.band === b); }));
-        renderWeakLists();
-      });
-    }
-  });
+  var items = c.querySelectorAll('.weakItem');
+  for (var i = 0; i < items.length; i++) {
+    items[i].querySelector('.w').textContent = list[i].w;
+    items[i].querySelector('.m').textContent = list[i].m;
+  }
+  var dels = c.querySelectorAll('.del');
+  for (var j = 0; j < dels.length; j++) {
+    dels[j].addEventListener('click', function () {
+      var w = this.getAttribute('data-w'), bRaw = this.getAttribute('data-band');
+      saveWeak(loadWeak().filter(function (x) { return !(x.w === w && String(x.band) === bRaw); }));
+      renderWeakLists();
+    });
+  }
 }
 $('clearWeakBtn').addEventListener('click', function () { saveWeak([]); renderWeakLists(); });
+$('trapBtn').addEventListener('click', function () { startGame('trap'); });
 $('speakBtn').addEventListener('click', function () { speakWord(); });
 $('muteBtn').addEventListener('click', function () {
   state.muted = !state.muted;
   lsSet('toeicRunner_muted', state.muted ? '1' : '0');
   $('muteBtn').classList.toggle('off', state.muted);
-  if (state.muted && 'speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-  if (!state.muted) speakWord();
+  if (state.muted) {
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    stopNoise();   // 음소거 시 배경소음도 함께 꺼짐
+  } else {
+    startNoise();
+    speakWord();
+  }
+});
+$('noiseBtn').addEventListener('click', function () {
+  noise.mode = noise.mode === 'off' ? 'white' : (noise.mode === 'white' ? 'exam' : 'off');
+  lsSet('toeicRunner_noise', noise.mode);
+  renderNoiseBtn();
+  if (noise.mode === 'off') stopNoise(); else startNoise();
+});
+document.addEventListener('visibilitychange', function () {
+  if (!noise.ctx) return;
+  if (document.hidden) { try { noise.ctx.suspend(); } catch (e) {} }
+  else if (noise.mode !== 'off' && !state.muted) { try { noise.ctx.resume(); } catch (e) {} }
 });
 $('retryBtn').addEventListener('click', function () { startGame(state.band); });
 $('homeBtn').addEventListener('click', function () { showScreen('start'); });
 
 /* ================= 초기화 ================= */
 $('muteBtn').classList.toggle('off', state.muted);
+renderNoiseBtn();
 showScreen('start');
 resizeCanvas();
 requestAnimationFrame(loop);
 
 /* 테스트용 훅 (게임 플레이에는 영향 없음) */
 window.__toeicRunner = {
-  DECKS: DECKS, BAND_INFO: BAND_INFO, state: state,
-  startGame: startGame, nextQuestion: nextQuestion, update: update,
+  DECKS: DECKS, TRAP_DECK: TRAP_DECK, BAND_INFO: BAND_INFO, state: state, noise: noise,
+  startGame: startGame, nextQuestion: nextQuestion, makeQuestion: makeQuestion,
+  update: update, draw: draw, speakText: speakText, startNoise: startNoise, stopNoise: stopNoise,
   setLane: function (i) { state.lane = Math.max(0, Math.min(2, i)); },
   loadWeak: loadWeak, getBest: getBest
 };
