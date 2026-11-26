@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#8fd0f5">
+<title>토익 단어 러너</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: linear-gradient(180deg, #8fd0f5 0%, #cdeffb 55%, #eafcff 100%);
+    color: #21344a;
+    overflow: hidden;
+  }
+  #app {
+    max-width: 480px; margin: 0 auto; height: 100dvh;
+    display: flex; flex-direction: column; position: relative;
+    background: linear-gradient(180deg, #a5dcf9 0%, #d8f4ff 60%, #f2feff 100%);
+    box-shadow: 0 0 24px rgba(33, 52, 74, 0.18);
+  }
+  .hidden { display: none !important; }
+
+  /* ---------- 시작 화면 ---------- */
+  #startScreen { flex: 1; overflow-y: auto; padding: 28px 20px 32px; text-align: center; }
+  #startScreen h1 { font-size: 34px; margin: 6px 0 4px; letter-spacing: -0.5px; }
+  #startScreen .sub { font-size: 14px; color: #47617d; margin: 0 0 22px; line-height: 1.5; }
+  .bandLabel { font-size: 13px; font-weight: 700; color: #47617d; margin: 0 0 8px; text-align: left; }
+  .bandBtn {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; padding: 15px 18px; margin: 0 0 10px;
+    border: 2px solid #ffffff; border-radius: 16px;
+    background: rgba(255,255,255,0.85); cursor: pointer;
+    font-size: 18px; font-weight: 800; color: #21344a;
+    box-shadow: 0 3px 8px rgba(33,52,74,0.10);
+  }
+  .bandBtn:active { transform: scale(0.98); }
+  .bandBtn .best { font-size: 12px; font-weight: 700; color: #e2703a; }
+  .bandBtn .desc { display: block; font-size: 11px; font-weight: 600; color: #7b93a9; margin-top: 2px; text-align: left; }
+  #reviewSection { margin-top: 26px; text-align: left; }
+  #reviewSection h2 { font-size: 16px; margin: 0 0 4px; }
+  #reviewSection .hint { font-size: 12px; color: #7b93a9; margin: 0 0 10px; }
+  .weakItem {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.8); border-radius: 12px;
+    padding: 9px 12px; margin-bottom: 7px; font-size: 14px;
+  }
+  .weakItem .w { font-weight: 800; }
+  .weakItem .m { color: #47617d; flex: 1; }
+  .weakItem .band { font-size: 11px; color: #ffffff; background: #7b93a9; border-radius: 8px; padding: 2px 7px; }
+  .weakItem .del {
+    border: none; background: #ffe3e3; color: #c0392b; border-radius: 8px;
+    width: 26px; height: 26px; font-size: 14px; cursor: pointer; flex: none;
+  }
+  .emptyWeak { font-size: 13px; color: #7b93a9; background: rgba(255,255,255,0.55); border-radius: 12px; padding: 12px; }
+  #clearWeakBtn {
+    margin-top: 4px; border: none; background: none; color: #c0392b;
+    font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px 0;
+  }
+
+  /* ---------- 게임 화면 ---------- */
+  #gameScreen { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #topBar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px 4px;
+  }
+  #scoreBox { font-size: 14px; font-weight: 800; }
+  #scoreBox .bandTag {
+    display: inline-block; background: #21344a; color: #fff; border-radius: 9px;
+    padding: 2px 8px; font-size: 11px; margin-right: 6px; vertical-align: 1px;
+  }
+  .iconBtns { display: flex; gap: 8px; }
+  .iconBtn {
+    width: 38px; height: 38px; border-radius: 50%; border: 2px solid #ffffff;
+    background: rgba(255,255,255,0.9); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(33,52,74,0.12); padding: 0;
+  }
+  .iconBtn svg { width: 20px; height: 20px; fill: #21344a; }
+  .iconBtn.off svg { fill: #b6c7d6; }
+  #wordCard { text-align: center; padding: 2px 16px 8px; }
+  #wordText {
+    font-size: 42px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.15;
+    word-break: break-word; min-height: 50px;
+  }
+  #timerWrap {
+    height: 9px; border-radius: 5px; background: rgba(255,255,255,0.65);
+    margin: 8px 6px 0; overflow: hidden;
+  }
+  #timerBar {
+    height: 100%; width: 100%; border-radius: 5px;
+    background: linear-gradient(90deg, #ffb03a, #ff7847);
+  }
+  #canvasWrap { flex: 1; position: relative; min-height: 0; }
+  #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #bottomHint {
+    text-align: center; font-size: 12px; color: #47617d;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  #flashMsg {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    font-size: 22px; font-weight: 900; color: #1d9e57;
+    text-shadow: 0 2px 0 #ffffff; opacity: 0; pointer-events: none;
+    transition: opacity 0.15s;
+  }
+
+  /* ---------- 게임 오버 화면 ---------- */
+  #overScreen {
+    position: absolute; inset: 0; z-index: 5;
+    background: rgba(23, 42, 66, 0.55);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  #overPanel {
+    background: #ffffff; border-radius: 22px; padding: 24px 20px 20px;
+    width: 100%; max-height: 92%; overflow-y: auto; text-align: center;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  }
+  #overPanel h2 { margin: 0 0 4px; font-size: 26px; }
+  #overScore { font-size: 15px; color: #47617d; margin: 0 0 2px; }
+  #overScore b { color: #21344a; font-size: 19px; }
+  #newRecord { font-size: 13px; font-weight: 800; color: #e2703a; margin: 2px 0 0; min-height: 17px; }
+  #wrongCard {
+    background: #fff4f2; border: 2px solid #ffd2c7; border-radius: 16px;
+    padding: 13px 14px; margin: 16px 0 6px; text-align: left; font-size: 14px; line-height: 1.55;
+  }
+  #wrongCard .ww { font-size: 21px; font-weight: 900; }
+  #wrongCard .ok { color: #1d9e57; font-weight: 800; }
+  #wrongCard .mine { color: #c0392b; font-weight: 800; }
+  #overPanel h3 { font-size: 15px; text-align: left; margin: 18px 0 8px; }
+  .overBtns { display: flex; gap: 9px; margin-top: 18px; }
+  .overBtns button {
+    flex: 1; padding: 14px 0; border: none; border-radius: 14px;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  #retryBtn { background: #ff7847; color: #ffffff; }
+  #homeBtn { background: #e8f1f8; color: #21344a; }
+  .overBtns button:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 시작 화면 -->
+  <section id="startScreen">
+    <h1>토익 단어 러너</h1>
+    <p class="sub">달리면서 영어 단어의 뜻을 맞히는 게임!<br>게이트가 닿기 전에 맞는 뜻 쪽으로 이동하세요.<br>틀리면 게임 오버예요.</p>
+    <p class="bandLabel">레벨 선택 (토익 점수대)</p>
+    <div id="bandList"></div>
+    <div id="reviewSection">
+      <h2>내 약점 단어 복습</h2>
+      <p class="hint">게임에서 틀린 단어가 여기에 쌓여요.</p>
+      <div id="weakListStart"></div>
+      <button id="clearWeakBtn" class="hidden">약점 단어 전체 삭제</button>
+    </div>
+  </section>
+
+  <!-- 게임 화면 -->
+  <section id="gameScreen" class="hidden">
+    <div id="topBar">
+      <div id="scoreBox"><span class="bandTag" id="bandTag">500점대</span>점수 <span id="scoreText">0</span></div>
+      <div class="iconBtns">
+        <button class="iconBtn" id="speakBtn" aria-label="발음 다시 듣기">
+          <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+        </button>
+        <button class="iconBtn" id="muteBtn" aria-label="소리 켜기/끄기">
+          <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3l2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="wordCard">
+      <div id="wordText">ready</div>
+      <div id="timerWrap"><div id="timerBar"></div></div>
+    </div>
+    <div id="canvasWrap">
+      <canvas id="gameCanvas"></canvas>
+      <div id="flashMsg">정답!</div>
+    </div>
+    <div id="bottomHint">드래그(스와이프) 또는 ← → 방향키로 이동</div>
+  </section>
+
+  <!-- 게임 오버 화면 -->
+  <section id="overScreen" class="hidden">
+    <div id="overPanel">
+      <h2>게임 오버</h2>
+      <p id="overScore">이번 점수 <b id="finalScore">0</b> · 최고기록 <b id="bestScore">0</b></p>
+      <p id="newRecord"></p>
+      <div id="wrongCard"></div>
+      <h3>내 약점 단어</h3>
+      <div id="weakListOver" style="text-align:left;"></div>
+      <div class="overBtns">
+        <button id="retryBtn">다시 달리기</button>
+        <button id="homeBtn">레벨 선택으로</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+'use strict';
+/* ================= 단어 덱 (밴드별 40개) ================= */
+var DECKS = {
+  500: [
+    {w:"available",m:"이용 가능한"},{w:"schedule",m:"일정"},{w:"confirm",m:"확인하다"},
+    {w:"appointment",m:"약속, 예약"},{w:"meeting",m:"회의"},{w:"employee",m:"직원"},
+    {w:"customer",m:"고객"},{w:"price",m:"가격"},{w:"order",m:"주문하다"},
+    {w:"deliver",m:"배달하다"},{w:"information",m:"정보"},{w:"question",m:"질문"},
+    {w:"send",m:"보내다"},{w:"receive",m:"받다"},{w:"pay",m:"지불하다"},
+    {w:"cost",m:"비용이 들다"},{w:"visit",m:"방문하다"},{w:"arrive",m:"도착하다"},
+    {w:"leave",m:"떠나다"},{w:"early",m:"이른, 일찍"},{w:"daily",m:"매일의"},
+    {w:"weekly",m:"매주의"},{w:"building",m:"건물"},{w:"form",m:"양식, 서식"},
+    {w:"letter",m:"편지"},{w:"provide",m:"제공하다"},{w:"purchase",m:"구매하다"},
+    {w:"free",m:"무료의"},{w:"place",m:"장소"},{w:"begin",m:"시작하다"},
+    {w:"finish",m:"마치다, 끝내다"},{w:"call",m:"전화하다"},{w:"help",m:"돕다"},
+    {w:"need",m:"필요하다"},{w:"sell",m:"팔다"},{w:"address",m:"주소"},
+    {w:"trip",m:"여행, 출장"},{w:"ticket",m:"표, 티켓"},{w:"meal",m:"식사"},
+    {w:"luggage",m:"짐, 수하물"}
+  ],
+  600: [
+    {w:"department",m:"부서"},{w:"manager",m:"관리자, 부장"},{w:"contract",m:"계약"},
+    {w:"service",m:"서비스"},{w:"product",m:"제품"},{w:"company",m:"회사"},
+    {w:"report",m:"보고서"},{w:"request",m:"요청하다"},{w:"require",m:"요구하다"},
+    {w:"include",m:"포함하다"},{w:"offer",m:"제공하다"},{w:"increase",m:"증가하다"},
+    {w:"decrease",m:"감소하다"},{w:"allow",m:"허락하다"},{w:"consider",m:"고려하다"},
+    {w:"decide",m:"결정하다"},{w:"suggest",m:"제안하다"},{w:"improve",m:"개선하다"},
+    {w:"develop",m:"개발하다"},{w:"manage",m:"관리하다"},{w:"prepare",m:"준비하다"},
+    {w:"complete",m:"완료하다"},{w:"submit",m:"제출하다"},{w:"apply",m:"지원하다, 신청하다"},
+    {w:"attend",m:"참석하다"},{w:"announce",m:"발표하다"},{w:"notice",m:"공지, 알림"},
+    {w:"policy",m:"정책, 방침"},{w:"equipment",m:"장비"},{w:"facility",m:"시설"},
+    {w:"location",m:"위치, 장소"},{w:"experience",m:"경험"},{w:"position",m:"직책, 자리"},
+    {w:"salary",m:"급여, 월급"},{w:"benefit",m:"혜택, 이점"},{w:"training",m:"교육, 훈련"},
+    {w:"deadline",m:"마감 기한"},{w:"budget",m:"예산"},{w:"postpone",m:"연기하다"},
+    {w:"hire",m:"고용하다"}
+  ],
+  700: [
+    {w:"approximately",m:"대략, 약"},{w:"immediately",m:"즉시"},{w:"eventually",m:"결국, 마침내"},
+    {w:"recently",m:"최근에"},{w:"currently",m:"현재, 지금"},{w:"particularly",m:"특히"},
+    {w:"responsible",m:"책임이 있는"},{w:"efficient",m:"효율적인"},{w:"convenient",m:"편리한"},
+    {w:"significant",m:"중요한, 상당한"},{w:"necessary",m:"필요한"},{w:"additional",m:"추가적인"},
+    {w:"financial",m:"재정의, 금융의"},{w:"advertisement",m:"광고"},{w:"application",m:"신청서, 지원"},
+    {w:"candidate",m:"후보자, 지원자"},{w:"conference",m:"회의, 학회"},{w:"construction",m:"건설, 공사"},
+    {w:"description",m:"설명, 묘사"},{w:"environment",m:"환경"},{w:"opportunity",m:"기회"},
+    {w:"production",m:"생산"},{w:"promotion",m:"승진, 판촉"},{w:"recommendation",m:"추천서, 추천"},
+    {w:"registration",m:"등록"},{w:"reservation",m:"예약"},{w:"transportation",m:"교통, 운송"},
+    {w:"negotiate",m:"협상하다"},{w:"participate",m:"참여하다"},{w:"represent",m:"대표하다"},
+    {w:"supervise",m:"감독하다"},{w:"determine",m:"결정하다, 단정하다"},{w:"encourage",m:"격려하다, 권장하다"},
+    {w:"establish",m:"설립하다"},{w:"maintain",m:"유지하다"},{w:"replace",m:"교체하다, 대신하다"},
+    {w:"respond",m:"응답하다"},{w:"review",m:"검토하다"},{w:"merchandise",m:"상품"},
+    {w:"resume",m:"이력서"}
+  ],
+  800: [
+    {w:"comprehensive",m:"포괄적인, 종합적인"},{w:"considerable",m:"상당한"},{w:"tentative",m:"잠정적인, 임시의"},
+    {w:"mandatory",m:"의무적인, 필수의"},{w:"eligible",m:"자격이 있는"},{w:"confidential",m:"기밀의, 비밀의"},
+    {w:"preliminary",m:"예비의, 사전의"},{w:"consecutive",m:"연속적인"},{w:"inevitable",m:"피할 수 없는"},
+    {w:"prominent",m:"두드러진, 저명한"},{w:"reluctant",m:"꺼리는, 주저하는"},{w:"sophisticated",m:"정교한, 세련된"},
+    {w:"anticipate",m:"예상하다, 기대하다"},{w:"implement",m:"실행하다, 시행하다"},{w:"accomplish",m:"성취하다, 완수하다"},
+    {w:"contribute",m:"기여하다"},{w:"emphasize",m:"강조하다"},{w:"facilitate",m:"촉진하다, 쉽게 하다"},
+    {w:"designate",m:"지정하다"},{w:"verify",m:"확인하다, 검증하다"},{w:"comply",m:"준수하다, 따르다"},
+    {w:"allocate",m:"배분하다, 할당하다"},{w:"accumulate",m:"축적하다"},{w:"revenue",m:"수입, 수익"},
+    {w:"expenditure",m:"지출"},{w:"inventory",m:"재고 목록, 재고"},{w:"reimbursement",m:"상환, 환급"},
+    {w:"itinerary",m:"여행 일정표"},{w:"warranty",m:"품질 보증"},{w:"premises",m:"건물, 부지"},
+    {w:"agenda",m:"회의 안건"},{w:"incentive",m:"장려금, 동기 부여"},{w:"perspective",m:"관점, 시각"},
+    {w:"expertise",m:"전문 지식, 기술"},{w:"initiative",m:"새로운 계획, 주도권"},{w:"fluctuation",m:"변동, 등락"},
+    {w:"durable",m:"내구성 있는"},{w:"adjacent",m:"인접한"},{w:"exempt",m:"면제된"},
+    {w:"withhold",m:"보류하다, 원천 징수하다"}
+  ],
+  900: [
+    {w:"meticulous",m:"꼼꼼한, 세심한"},{w:"prudent",m:"신중한, 분별 있는"},{w:"ambiguous",m:"애매모호한"},
+    {w:"obsolete",m:"구식의, 쓸모없어진"},{w:"rigorous",m:"엄격한, 철저한"},{w:"scarce",m:"부족한, 드문"},
+    {w:"feasible",m:"실현 가능한"},{w:"lucrative",m:"수익성 있는, 돈이 되는"},{w:"stagnant",m:"침체된, 정체된"},
+    {w:"volatile",m:"변동이 심한, 불안정한"},{w:"unprecedented",m:"전례 없는"},{w:"indispensable",m:"필수적인, 없어서는 안 될"},
+    {w:"scrutiny",m:"정밀 조사, 감시"},{w:"discrepancy",m:"불일치, 차이"},{w:"contingency",m:"만일의 사태, 비상 사태"},
+    {w:"depreciation",m:"감가상각, 가치 하락"},{w:"acquisition",m:"인수, 취득"},{w:"merger",m:"합병"},
+    {w:"liability",m:"부채, 법적 책임"},{w:"equity",m:"자본, 주식 지분"},{w:"dividend",m:"배당금"},
+    {w:"portfolio",m:"자산 구성, 포트폴리오"},{w:"audit",m:"감사, 회계 검사"},{w:"procurement",m:"조달, 구매"},
+    {w:"logistics",m:"물류, 병참"},{w:"infrastructure",m:"기반 시설, 인프라"},{w:"arbitration",m:"중재"},
+    {w:"litigation",m:"소송"},{w:"jurisdiction",m:"사법권, 관할권"},{w:"statute",m:"법령, 성문법"},
+    {w:"testify",m:"증언하다"},{w:"unanimous",m:"만장일치의"},{w:"expedite",m:"신속히 처리하다"},
+    {w:"streamline",m:"간소화하다, 효율화하다"},{w:"overhaul",m:"전면 수리, 대대적 개편"},{w:"reinstate",m:"복직시키다, 회복시키다"},
+    {w:"waive",m:"포기하다, 면제해 주다"},{w:"revoke",m:"취소하다, 철회하다"},{w:"disseminate",m:"전파하다, 널리 알리다"},
+    {w:"corroborate",m:"확증하다, 뒷받침하다"}
+  ]
+};
+var BAND_INFO = {
+  500: { speed: 0.140, desc: "기초 빈출 단어" },
+  600: { speed: 0.160, desc: "실무 기본 단어" },
+  700: { speed: 0.180, desc: "중급 빈출 단어" },
+  800: { speed: 0.205, desc: "고급·함정 단어" },
+  900: { speed: 0.230, desc: "고난도 저빈도 단어" }
+};
+var BANDS = [500, 600, 700, 800, 900];
+var SPEED_GAIN = 0.007, SPEED_MAX_BONUS = 0.13;
+
+/* ================= 저장소 ================= */
+function lsGet(key, fallback) {
+  try { var v = localStorage.getItem(key); return v === null ? fallback : v; }
+  catch (e) { return fallback; }
+}
+function lsSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+function getBest(band) { return parseInt(lsGet('toeicRunner_best_' + band, '0'), 10) || 0; }
+function setBest(band, score) { lsSet('toeicRunner_best_' + band, String(score)); }
+function loadWeak() {
+  try { var arr = JSON.parse(lsGet('toeicRunner_weak', '[]')); return Array.isArray(arr) ? arr : []; }
+  catch (e) { return []; }
+}
+function saveWeak(list) { lsSet('toeicRunner_weak', JSON.stringify(list)); }
+function addWeak(item, band) {
+  var list = loadWeak();
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].w === item.w && list[i].band === band) return;
+  }
+  list.push({ w: item.w, m: item.m, band: band });
+  saveWeak(list);
+}
+
+/* ================= 게임 상태 ================= */
+var state = {
+  screen: 'start',        // 'start' | 'playing' | 'over'
+  band: 500,
+  score: 0,
+  lane: 1,                // 목표 레인 (0,1,2)
+  lanePos: 1,             // 부드럽게 보간되는 현재 레인 위치
+  gate: 0,                // 게이트 진행도 0(멀다) ~ 1(도착)
+  speed: 0.14,
+  question: null,         // { item, options[3], correctLane }
+  lastWord: '',
+  muted: lsGet('toeicRunner_muted', '0') === '1',
+  lastWrong: null,        // { item, chosenMeaning }
+  newRecord: false,
+  distance: 0,
+  runPhase: 0,
+  flashTimer: 0
+};
+
+/* ================= 출제 ================= */
+function meaningsClash(a, b) {
+  // 뜻이 같거나 한쪽이 다른 쪽을 포함하면 오답으로 부적절 (유의어 혼동 방지)
+  return a === b || a.indexOf(b) !== -1 || b.indexOf(a) !== -1;
+}
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function makeQuestion() {
+  var deck = DECKS[state.band];
+  var item = deck[Math.floor(Math.random() * deck.length)];
+  var guard = 0;
+  while (item.w === state.lastWord && guard++ < 8) {
+    item = deck[Math.floor(Math.random() * deck.length)];
+  }
+  state.lastWord = item.w;
+  var pool = deck.filter(function (d) { return d.w !== item.w && !meaningsClash(d.m, item.m); });
+  shuffle(pool);
+  var options = shuffle([item.m, pool[0].m, pool[1].m]);
+  return { item: item, options: options, correctLane: options.indexOf(item.m) };
+}
+
+/* ================= 음성 ================= */
+function speakWord() {
+  if (state.muted || !state.question) return;
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+  try {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(state.question.item.w);
+    u.lang = 'en-US';
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ================= 화면 전환 ================= */
+var $ = function (id) { return document.getElementById(id); };
+function showScreen(name) {
+  state.screen = name;
+  $('startScreen').classList.toggle('hidden', name !== 'start');
+  $('gameScreen').classList.toggle('hidden', name === 'start');
+  $('overScreen').classList.toggle('hidden', name !== 'over');
+  if (name === 'start') { renderBandList(); renderWeakLists(); }
+}
+
+function startGame(band) {
+  state.band = band;
+  state.score = 0;
+  state.lane = 1;
+  state.lanePos = 1;
+  state.gate = 0;
+  state.speed = BAND_INFO[band].speed;
+  state.lastWord = '';
+  state.lastWrong = null;
+  state.newRecord = false;
+  state.distance = 0;
+  $('bandTag').textContent = band + '점대';
+  $('scoreText').textContent = '0';
+  nextQuestion();
+  showScreen('playing');
+  resizeCanvas();
+}
+
+function nextQuestion() {
+  state.question = makeQuestion();
+  state.gate = 0;
+  $('wordText').textContent = state.question.item.w;
+  speakWord();
+}
+
+function gameOver() {
+  var q = state.question;
+  var chosenMeaning = q.options[state.lane];
+  state.lastWrong = { item: q.item, chosenMeaning: chosenMeaning };
+  addWeak(q.item, state.band);
+  var prevBest = getBest(state.band);
+  state.newRecord = state.score > prevBest;
+  if (state.newRecord) setBest(state.band, state.score);
+  $('finalScore').textContent = state.score;
+  $('bestScore').textContent = getBest(state.band);
+  $('newRecord').textContent = state.newRecord && state.score > 0 ? '최고기록 경신!' : '';
+  $('wrongCard').innerHTML =
+    '<span class="ww"></span><br>' +
+    '정답: <span class="ok"></span><br>' +
+    '내가 고른 뜻: <span class="mine"></span>';
+  $('wrongCard').querySelector('.ww').textContent = q.item.w;
+  $('wrongCard').querySelector('.ok').textContent = q.item.m;
+  $('wrongCard').querySelector('.mine').textContent = chosenMeaning;
+  showScreen('over');
+  renderWeakLists();
+}
+
+function judge() {
+  if (state.lane === state.question.correctLane) {
+    state.score++;
+    $('scoreText').textContent = state.score;
+    state.speed = Math.min(BAND_INFO[state.band].speed + SPEED_MAX_BONUS,
+                           state.speed + SPEED_GAIN);
+    state.flashTimer = 0.55;
+    nextQuestion();
+  } else {
+    gameOver();
+  }
+}
+
+/* ================= 업데이트 (rAF와 테스트 공용) ================= */
+function update(dt) {
+  if (state.screen !== 'playing') return;
+  state.distance += state.speed * dt * 60;
+  state.runPhase += dt * (7 + state.speed * 22);
+  // 레인 부드럽게 이동
+  var diff = state.lane - state.lanePos;
+  state.lanePos += diff * Math.min(1, dt * 11);
+  if (Math.abs(diff) < 0.001) state.lanePos = state.lane;
+  // 게이트 접근
+  state.gate += state.speed * dt;
+  if (state.flashTimer > 0) state.flashTimer -= dt;
+  $('timerBar').style.width = Math.max(0, (1 - state.gate) * 100) + '%';
+  $('flashMsg').style.opacity = state.flashTimer > 0 ? '1' : '0';
+  if (state.gate >= 1) judge();
+}
+
+/* ================= 캔버스 렌더링 ================= */
+var canvas = $('gameCanvas');
+var ctx = canvas.getContext('2d');
+var CW = 0, CH = 0;
+function resizeCanvas() {
+  var wrap = $('canvasWrap');
+  var r = wrap.getBoundingClientRect();
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  CW = Math.max(280, r.width); CH = Math.max(280, r.height);
+  canvas.width = Math.round(CW * dpr);
+  canvas.height = Math.round(CH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+
+function roadHalfWidth(y) {
+  var horizon = CH * 0.34, bottom = CH;
+  var t = (y - horizon) / Math.max(1, bottom - horizon);
+  t = Math.max(0, Math.min(1, t));
+  return (CW * 0.055) + (CW * 0.46 - CW * 0.055) * t;
+}
+function laneX(laneFloat, y) { return CW / 2 + (laneFloat - 1) * roadHalfWidth(y) * 0.66; }
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawCloud(x, y, s) {
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.beginPath();
+  ctx.arc(x, y, 16 * s, 0, Math.PI * 2);
+  ctx.arc(x + 18 * s, y + 3 * s, 12 * s, 0, Math.PI * 2);
+  ctx.arc(x - 18 * s, y + 4 * s, 11 * s, 0, Math.PI * 2);
+  ctx.arc(x + 4 * s, y - 6 * s, 12 * s, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawCharacter(x, y, scale) {
+  var bob = Math.sin(state.runPhase * 2) * 2.4 * scale;
+  var legSwing = Math.sin(state.runPhase * 2) * 9 * scale;
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.scale(scale, scale);
+  // 그림자
+  ctx.fillStyle = 'rgba(33,52,74,0.20)';
+  ctx.beginPath(); ctx.ellipse(0, 30 - bob, 17, 5, 0, 0, Math.PI * 2); ctx.fill();
+  // 다리 (달리는 동작)
+  ctx.strokeStyle = '#30507a';
+  ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-4, 12); ctx.lineTo(-4 + legSwing, 27); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(5, 12); ctx.lineTo(5 - legSwing, 27); ctx.stroke();
+  // 몸통 (후드티)
+  ctx.fillStyle = '#ff8a5c';
+  roundRect(-13, -12, 26, 27, 10); ctx.fill();
+  // 배낭
+  ctx.fillStyle = '#3f9de0';
+  roundRect(-19, -8, 8, 18, 4); ctx.fill();
+  // 팔
+  ctx.strokeStyle = '#ff8a5c';
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(11, -4); ctx.lineTo(17, 6 - legSwing * 0.6); ctx.stroke();
+  // 머리
+  ctx.fillStyle = '#ffd9b3';
+  ctx.beginPath(); ctx.arc(1, -24, 12, 0, Math.PI * 2); ctx.fill();
+  // 머리카락
+  ctx.fillStyle = '#5b3a29';
+  ctx.beginPath(); ctx.arc(1, -28, 12, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+  ctx.fillRect(-11, -29, 24, 4);
+  // 눈
+  ctx.fillStyle = '#21344a';
+  ctx.beginPath(); ctx.arc(5.5, -23, 1.7, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function fitText(text, maxWidth, baseSize, weight) {
+  var size = baseSize;
+  ctx.font = weight + ' ' + size + 'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  while (ctx.measureText(text).width > maxWidth && size > 8) {
+    size -= 1;
+    ctx.font = weight + ' ' + size + 'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  }
+  return size;
+}
+
+function draw() {
+  if (state.screen === 'start' || CW === 0) return;
+  var horizon = CH * 0.34;
+  // 하늘
+  var sky = ctx.createLinearGradient(0, 0, 0, horizon * 1.15);
+  sky.addColorStop(0, '#8fd0f5'); sky.addColorStop(1, '#dff6ff');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, CW, horizon * 1.15);
+  // 구름
+  var t = state.distance * 0.15;
+  drawCloud(((140 - t * 0.4) % (CW + 120) + CW + 120) % (CW + 120) - 60, CH * 0.10, 1.0);
+  drawCloud(((330 - t * 0.25) % (CW + 140) + CW + 140) % (CW + 140) - 70, CH * 0.19, 0.7);
+  drawCloud(((60 - t * 0.55) % (CW + 100) + CW + 100) % (CW + 100) - 50, CH * 0.24, 0.55);
+  // 언덕/풀밭
+  ctx.fillStyle = '#b5e6c3';
+  ctx.fillRect(0, horizon, CW, CH - horizon);
+  ctx.fillStyle = '#a2dcb1';
+  ctx.beginPath(); ctx.ellipse(CW * 0.08, horizon + 4, CW * 0.30, 16, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(CW * 0.95, horizon + 4, CW * 0.28, 14, 0, 0, Math.PI * 2); ctx.fill();
+  // 도로
+  var cx = CW / 2;
+  ctx.fillStyle = '#93a5bd';
+  ctx.beginPath();
+  ctx.moveTo(cx - roadHalfWidth(horizon), horizon);
+  ctx.lineTo(cx + roadHalfWidth(horizon), horizon);
+  ctx.lineTo(cx + roadHalfWidth(CH), CH);
+  ctx.lineTo(cx - roadHalfWidth(CH), CH);
+  ctx.closePath(); ctx.fill();
+  // 차선 (스크롤)
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineCap = 'round';
+  var segs = 7;
+  for (var l = 0; l < 2; l++) {
+    var laneLine = l === 0 ? 0.665 : 1.335;
+    for (var i = 0; i < segs; i++) {
+      var p = ((i + (state.distance * 0.012) % 1) / segs);
+      var p2 = p + 0.45 / segs;
+      var y1 = horizon + (CH - horizon) * Math.pow(p, 1.6);
+      var y2 = horizon + (CH - horizon) * Math.pow(Math.min(1, p2), 1.6);
+      if (y2 <= y1) continue;
+      var x1 = cx + (laneLine - 1) * roadHalfWidth(y1) * 0.66;
+      var x2 = cx + (laneLine - 1) * roadHalfWidth(y2) * 0.66;
+      ctx.lineWidth = 1 + 4 * p;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+  }
+  // 도로 가장자리
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx - roadHalfWidth(horizon), horizon); ctx.lineTo(cx - roadHalfWidth(CH), CH);
+  ctx.moveTo(cx + roadHalfWidth(horizon), horizon); ctx.lineTo(cx + roadHalfWidth(CH), CH);
+  ctx.stroke();
+
+  /* 게이트 (다가오는 간판) */
+  if (state.question) {
+    var g = Math.min(1, state.gate);
+    var gp = Math.pow(g, 1.55);
+    var gateY = horizon + (CH * 0.90 - horizon) * gp;
+    var halfW = roadHalfWidth(gateY);
+    var laneW = halfW * 0.66;
+    var signW = laneW * 0.94, signH = (26 + 62 * gp);
+    var topY = gateY - signH - 30 * gp - 4;
+    // 기둥 + 상단 바
+    ctx.fillStyle = '#5b7186';
+    ctx.fillRect(cx - halfW - 3, topY - 4, 5, gateY - topY + 4);
+    ctx.fillRect(cx + halfW - 2, topY - 4, 5, gateY - topY + 4);
+    ctx.fillRect(cx - halfW - 5, topY - 7, halfW * 2 + 10, 6);
+    var colors = ['#ffd9d2', '#d2ecff', '#fff3bf'];
+    var borders = ['#e2703a', '#3f7fbf', '#d9a404'];
+    for (var k = 0; k < 3; k++) {
+      var sx = cx + (k - 1) * laneW - signW / 2;
+      ctx.fillStyle = colors[k];
+      ctx.strokeStyle = borders[k];
+      ctx.lineWidth = Math.max(1, 3 * gp + 0.6);
+      roundRect(sx, topY, signW, signH, 7 * gp + 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#21344a';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      fitText(state.question.options[k], signW - 8, 13 + 15 * gp, '800');
+      ctx.fillText(state.question.options[k], sx + signW / 2, topY + signH / 2 + 1, signW - 6);
+    }
+    // 바닥 판정선
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillRect(cx - halfW, gateY - 2, halfW * 2, 3);
+  }
+
+  /* 캐릭터 */
+  var playerY = CH * 0.90;
+  var px = laneX(state.lanePos, playerY);
+  drawCharacter(px, playerY - 34, 1.05);
+}
+
+/* ================= 메인 루프 ================= */
+var lastTs = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  if (!lastTs) lastTs = ts;
+  var dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  update(dt);
+  draw();
+}
+
+/* ================= 입력 ================= */
+function moveLane(dir) {
+  if (state.screen !== 'playing') return;
+  state.lane = Math.max(0, Math.min(2, state.lane + dir));
+}
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { moveLane(-1); e.preventDefault(); }
+  else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { moveLane(1); e.preventDefault(); }
+});
+var dragAnchorX = null;
+canvas.addEventListener('pointerdown', function (e) { dragAnchorX = e.clientX; });
+canvas.addEventListener('pointermove', function (e) {
+  if (dragAnchorX === null || state.screen !== 'playing') return;
+  var dx = e.clientX - dragAnchorX;
+  if (dx >= 24) { moveLane(1); dragAnchorX = e.clientX; }
+  else if (dx <= -24) { moveLane(-1); dragAnchorX = e.clientX; }
+});
+window.addEventListener('pointerup', function () { dragAnchorX = null; });
+window.addEventListener('pointercancel', function () { dragAnchorX = null; });
+
+/* ================= UI 렌더링 ================= */
+function renderBandList() {
+  var html = '';
+  BANDS.forEach(function (b) {
+    html += '<button class="bandBtn" data-band="' + b + '">' +
+      '<span>' + b + '점대<span class="desc">' + BAND_INFO[b].desc + '</span></span>' +
+      '<span class="best">최고 ' + getBest(b) + '점</span></button>';
+  });
+  $('bandList').innerHTML = html;
+  var btns = $('bandList').querySelectorAll('.bandBtn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function () {
+      startGame(parseInt(this.getAttribute('data-band'), 10));
+    });
+  }
+}
+function weakItemHTML(item) {
+  return '<div class="weakItem"><span class="w"></span><span class="m"></span>' +
+    '<span class="band">' + item.band + '점대</span>' +
+    '<button class="del" data-w="' + item.w + '" data-band="' + item.band + '" aria-label="삭제">×</button></div>';
+}
+function renderWeakLists() {
+  var list = loadWeak();
+  var html = list.length ? list.map(weakItemHTML).join('')
+                         : '<div class="emptyWeak">아직 틀린 단어가 없어요. 게임을 플레이해 보세요!</div>';
+  $('weakListStart').innerHTML = html;
+  $('weakListOver').innerHTML = html;
+  $('clearWeakBtn').classList.toggle('hidden', list.length === 0);
+  // 뜻/단어는 textContent로 안전하게 채움
+  var containers = [$('weakListStart'), $('weakListOver')];
+  containers.forEach(function (c) {
+    var items = c.querySelectorAll('.weakItem');
+    for (var i = 0; i < items.length; i++) {
+      items[i].querySelector('.w').textContent = list[i].w;
+      items[i].querySelector('.m').textContent = list[i].m;
+    }
+    var dels = c.querySelectorAll('.del');
+    for (var j = 0; j < dels.length; j++) {
+      dels[j].addEventListener('click', function () {
+        var w = this.getAttribute('data-w'), b = parseInt(this.getAttribute('data-band'), 10);
+        saveWeak(loadWeak().filter(function (x) { return !(x.w === w && x.band === b); }));
+        renderWeakLists();
+      });
+    }
+  });
+}
+$('clearWeakBtn').addEventListener('click', function () { saveWeak([]); renderWeakLists(); });
+$('speakBtn').addEventListener('click', function () { speakWord(); });
+$('muteBtn').addEventListener('click', function () {
+  state.muted = !state.muted;
+  lsSet('toeicRunner_muted', state.muted ? '1' : '0');
+  $('muteBtn').classList.toggle('off', state.muted);
+  if (state.muted && 'speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  if (!state.muted) speakWord();
+});
+$('retryBtn').addEventListener('click', function () { startGame(state.band); });
+$('homeBtn').addEventListener('click', function () { showScreen('start'); });
+
+/* ================= 초기화 ================= */
+$('muteBtn').classList.toggle('off', state.muted);
+showScreen('start');
+resizeCanvas();
+requestAnimationFrame(loop);
+
+/* 테스트용 훅 (게임 플레이에는 영향 없음) */
+window.__toeicRunner = {
+  DECKS: DECKS, BAND_INFO: BAND_INFO, state: state,
+  startGame: startGame, nextQuestion: nextQuestion, update: update,
+  setLane: function (i) { state.lane = Math.max(0, Math.min(2, i)); },
+  loadWeak: loadWeak, getBest: getBest
+};
+</script>
+</body>
+</html>
